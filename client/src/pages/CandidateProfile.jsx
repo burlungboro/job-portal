@@ -202,7 +202,8 @@ const CandidateProfile = () => {
                     <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white">J</div><span className="text-xl font-bold tracking-tight text-slate-900">JobPortal</span></div>
                     <nav className="mt-8 flex gap-2 overflow-x-auto lg:flex-col" aria-label="Main navigation">
                         <Link to="/candidate" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Dashboard</Link>
-                        <Link to="/jobs" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Browse Jobs</Link>
+                        <Link to="/jobs" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 
+                        ext-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Browse Jobs</Link>
                         <Link to="/applications" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">My Applications</Link>
                         <Link to="/candidate/profile" className="flex min-w-fit items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">Profile</Link>
                     </nav>

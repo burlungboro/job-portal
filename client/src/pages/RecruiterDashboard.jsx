@@ -2,6 +2,38 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
+const navigationItems = [
+    { label: "Dashboard", to: "/recruiter", icon: "grid" },
+    { label: "Manage Jobs", to: "/recruiter/jobs", icon: "briefcase" },
+    { label: "Applications", to: "/recruiter/applications", icon: "users" },
+    { label: "Company Profile", to: "/recruiter/profile", icon: "building" },
+];
+
+const iconPaths = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
+    users: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    building: "M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4",
+    briefcaseCheck: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M9 16l2 2 4-4",
+    applications: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    pending: "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
+};
+
+const Icon = ({ name, className = "h-5 w-5" }) => (
+    <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
+
 const RecruiterDashboard = () => {
     const navigate = useNavigate();
     const [statistics, setStatistics] = useState({
@@ -10,6 +42,7 @@ const RecruiterDashboard = () => {
         totalApplications: 0,
     });
     const [statisticsLoading, setStatisticsLoading] = useState(true);
+    const [recentApplications, setRecentApplications] = useState([]);
 
     useEffect(() => {
         const fetchStatistics = async () => {
@@ -30,6 +63,7 @@ const RecruiterDashboard = () => {
                     ? applicationsResult.value.data.applications
                     : [];
 
+            setRecentApplications(applications);
             setStatistics({
                 totalJobs: jobs.length,
                 openJobs: jobs.filter((job) => job.status === "OPEN").length,
@@ -60,93 +94,222 @@ const RecruiterDashboard = () => {
         userName = "";
     }
 
+    const pendingApplications = recentApplications.filter(
+        (application) => application.status === "SUBMITTED"
+    ).length;
+    const metrics = [
+        {
+            label: "Total Jobs",
+            value: statistics.totalJobs,
+            icon: "briefcase",
+            tone: "bg-blue-50 text-blue-700",
+        },
+        {
+            label: "Active Jobs",
+            value: statistics.openJobs,
+            icon: "briefcaseCheck",
+            tone: "bg-emerald-50 text-emerald-700",
+        },
+        {
+            label: "Total Applications",
+            value: statistics.totalApplications,
+            icon: "applications",
+            tone: "bg-indigo-50 text-indigo-700",
+        },
+        {
+            label: "Pending Applications",
+            value: pendingApplications,
+            icon: "pending",
+            tone: "bg-amber-50 text-amber-700",
+        },
+    ];
+    const visibleApplications = recentApplications.slice(0, 5);
+
+    const statusStyles = {
+        SUBMITTED: "bg-amber-50 text-amber-700 ring-amber-600/20",
+        REVIEWING: "bg-blue-50 text-blue-700 ring-blue-600/20",
+        ACCEPTED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+        REJECTED: "bg-rose-50 text-rose-700 ring-rose-600/20",
+    };
+
     return (
-        <main className="min-h-screen bg-gray-100 px-4 py-10 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-6xl">
-                <section className="mb-8 rounded-lg bg-white p-8 shadow-md">
-                    <div className="flex items-start justify-between gap-4">
-                        <div>
-                            <h1 className="mb-2 text-3xl font-bold text-gray-800">
-                                Recruiter Dashboard
-                            </h1>
-                            {userName && (
-                                <p className="text-gray-600">Welcome, {userName}!</p>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                        >
-                            Logout
-                        </button>
+        <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
+                        <Icon name="briefcase" className="h-5 w-5" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-bold tracking-wide text-white">TalentDesk</p>
+                        <p className="mt-0.5 text-xs text-slate-400">Recruiter workspace</p>
                     </div>
-                </section>
+                </div>
 
-                <section className="mb-8 grid gap-6 md:grid-cols-3">
-                    {statisticsLoading ? (
-                        <p className="text-gray-700">Loading...</p>
-                    ) : (
-                        [
-                            ["Total Jobs", statistics.totalJobs],
-                            ["Open Jobs", statistics.openJobs],
-                            ["Total Applications", statistics.totalApplications],
-                        ].map(([label, value]) => (
-                            <article key={label} className="rounded-lg bg-white p-6 shadow-md">
-                                <h2 className="mb-2 text-lg font-semibold text-gray-700">
-                                    {label}
-                                </h2>
-                                <p className="text-3xl font-bold text-gray-900">{value}</p>
+                <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
+                    Workspace
+                </p>
+                <nav aria-label="Recruiter navigation" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Dashboard";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:mt-5 lg:w-full"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <div className="min-w-0">
+                <header className="border-b border-slate-200 bg-white">
+                    <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10">
+                        <div>
+                            <p className="text-sm font-medium text-slate-500">Recruiter workspace</p>
+                            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                                Welcome{userName ? `, ${userName}` : " back"}
+                            </h1>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <div className="hidden text-right sm:block">
+                                <p className="text-sm font-semibold text-slate-800">{userName || "Recruiter"}</p>
+                                <p className="text-xs text-slate-500">Recruiter account</p>
+                            </div>
+                            <div className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800" aria-label={`${userName || "Recruiter"} profile`}>
+                                {(userName || "R").slice(0, 1).toUpperCase()}
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                    <section className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p className="text-sm font-medium text-blue-700">Overview</p>
+                            <h2 className="mt-1 text-xl font-bold text-slate-900">Hiring at a glance</h2>
+                            <p className="mt-1 text-sm text-slate-500">Track your open roles and candidate activity.</p>
+                        </div>
+                        <Link
+                            to="/recruiter/jobs/create"
+                            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                        >
+                            <span className="text-lg leading-none" aria-hidden="true">+</span>
+                            Post a new job
+                        </Link>
+                    </section>
+
+                    <section aria-label="Recruitment statistics" className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        {metrics.map((metric) => (
+                            <article key={metric.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-500">{metric.label}</p>
+                                        <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                            {statisticsLoading ? "–" : metric.value}
+                                        </p>
+                                    </div>
+                                    <span className={`grid h-10 w-10 place-items-center rounded-lg ${metric.tone}`}>
+                                        <Icon name={metric.icon} className="h-5 w-5" />
+                                    </span>
+                                </div>
                             </article>
-                        ))
-                    )}
-                </section>
+                        ))}
+                    </section>
 
-                <section className="grid gap-6 md:grid-cols-3">
-                    <Link to="/recruiter/jobs/create" className="block">
-                        <article className="rounded-lg bg-white p-6 shadow-md">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-800">
-                                Post a Job
-                            </h2>
-                            <p className="text-gray-600">
-                                Create and publish a new job opportunity.
-                            </p>
-                        </article>
-                    </Link>
+                    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">Recent applications</h2>
+                                <p className="mt-1 text-sm text-slate-500">The latest candidates across your jobs</p>
+                            </div>
+                            <Link to="/recruiter/applications" className="text-sm font-semibold text-blue-700 hover:text-blue-900">
+                                View all applications <span aria-hidden="true">→</span>
+                            </Link>
+                        </div>
 
-                    <Link to="/recruiter/jobs" className="block">
-                        <article className="rounded-lg bg-white p-6 shadow-md">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-800">
-                                Manage Jobs
-                            </h2>
-                            <p className="text-gray-600">
-                                View and manage jobs posted by you.
-                            </p>
-                        </article>
-                    </Link>
-
-                    <Link to="/recruiter/applications" className="block">
-                        <article className="rounded-lg bg-white p-6 shadow-md">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-800">
-                                View Applications
-                            </h2>
-                            <p className="text-gray-600">
-                                Review applications submitted for your jobs.
-                            </p>
-                        </article>
-                    </Link>
-
-                    <Link to="/recruiter/profile" className="block">
-                        <article className="rounded-lg bg-white p-6 shadow-md">
-                            <h2 className="mb-2 text-xl font-semibold text-gray-800">
-                                My Profile
-                            </h2>
-                            <p className="text-gray-600">
-                                View and update your recruiter profile.
-                            </p>
-                        </article>
-                    </Link>
-                </section>
+                        {statisticsLoading ? (
+                            <p className="px-5 py-10 text-center text-sm text-slate-500 sm:px-6">Loading applications...</p>
+                        ) : visibleApplications.length === 0 ? (
+                            <div className="px-5 py-12 text-center sm:px-6">
+                                <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-500">
+                                    <Icon name="users" className="h-5 w-5" />
+                                </span>
+                                <p className="mt-3 text-sm font-semibold text-slate-800">No applications yet</p>
+                                <p className="mt-1 text-sm text-slate-500">Applications will appear here when candidates apply to your jobs.</p>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="hidden overflow-x-auto md:block">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                                            <tr>
+                                                <th scope="col" className="px-6 py-3">Candidate</th>
+                                                <th scope="col" className="px-6 py-3">Job title</th>
+                                                <th scope="col" className="px-6 py-3">Applied</th>
+                                                <th scope="col" className="px-6 py-3">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {visibleApplications.map((application) => (
+                                                <tr key={application.application_id} className="hover:bg-slate-50/70">
+                                                    <td className="px-6 py-4 text-sm font-semibold text-slate-800">{application.candidate_name}</td>
+                                                    <td className="px-6 py-4 text-sm text-slate-600">{application.job_title}</td>
+                                                    <td className="px-6 py-4 text-sm text-slate-500">
+                                                        {application.applied_at && !Number.isNaN(new Date(application.applied_at).getTime())
+                                                            ? new Date(application.applied_at).toLocaleDateString()
+                                                            : "—"}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
+                                                            {application.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <ul className="divide-y divide-slate-100 md:hidden">
+                                    {visibleApplications.map((application) => (
+                                        <li key={application.application_id} className="space-y-2 px-5 py-4">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-slate-800">{application.candidate_name}</p>
+                                                    <p className="mt-1 truncate text-sm text-slate-600">{application.job_title}</p>
+                                                </div>
+                                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
+                                                    {application.status}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-slate-500">
+                                                Applied {application.applied_at && !Number.isNaN(new Date(application.applied_at).getTime())
+                                                    ? new Date(application.applied_at).toLocaleDateString()
+                                                    : "—"}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                    </section>
+                </div>
             </div>
         </main>
     );
