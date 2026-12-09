@@ -1,5 +1,35 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
+
+const navigationItems = [
+    { label: "Dashboard", to: "/recruiter", icon: "grid" },
+    { label: "Manage Jobs", to: "/recruiter/jobs", icon: "briefcase" },
+    { label: "Applications", to: "/recruiter/applications", icon: "users" },
+    { label: "Company Profile", to: "/recruiter/profile", icon: "building" },
+];
+
+const iconPaths = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
+    users: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    building: "M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4",
+};
+
+const Icon = ({ name, className = "h-5 w-5" }) => (
+    <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
 
 const emptyProfile = {
     company_name: "",
@@ -16,6 +46,7 @@ const emptyCompany = {
 };
 
 const RecruiterProfile = () => {
+    const navigate = useNavigate();
     const [profile, setProfile] = useState(emptyProfile);
     const [companies, setCompanies] = useState([]);
     const [companiesLoading, setCompaniesLoading] = useState(true);
@@ -161,197 +192,287 @@ const RecruiterProfile = () => {
         }
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+    };
+
     const inputClassName =
-        "w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500";
-
-    if (isLoading) {
-        return (
-            <main className="min-h-screen bg-gray-100 px-4 py-10 sm:px-6 lg:px-8">
-                <p className="mx-auto max-w-3xl text-gray-700">Loading profile...</p>
-            </main>
-        );
-    }
-
-    if (loadError) {
-        return (
-            <main className="min-h-screen bg-gray-100 px-4 py-10 sm:px-6 lg:px-8">
-                <p className="mx-auto max-w-3xl text-red-600">{loadError}</p>
-            </main>
-        );
-    }
+        "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
 
     return (
-        <main className="min-h-screen bg-gray-100 px-4 py-10 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-3xl rounded-lg bg-white p-6 shadow-md sm:p-8">
-                <h1 className="mb-8 text-3xl font-bold text-gray-800">Recruiter Profile</h1>
-
-                <form onSubmit={handleSubmit} className="space-y-5">
+        <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
+                        <Icon name="briefcase" />
+                    </span>
                     <div>
-                        <span className="mb-1 block text-sm font-medium text-gray-700">Company Name</span>
-                        <p className="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-gray-700">
-                            {profile.company_name || "No company assigned"}
-                        </p>
+                        <p className="text-sm font-bold tracking-wide text-white">TalentDesk</p>
+                        <p className="mt-0.5 text-xs text-slate-400">Recruiter workspace</p>
                     </div>
+                </div>
 
-                    <div>
-                        <label htmlFor="company_id" className="mb-1 block text-sm font-medium text-gray-700">
-                            Company
-                        </label>
-                        <select
-                            id="company_id"
-                            name="company_id"
-                            value={profile.company_id}
-                            onChange={handleChange}
-                            className={inputClassName}
-                        >
-                            <option value="">Select a company</option>
-                            {companiesLoading && <option disabled>Loading companies...</option>}
-                            {companies.map((company) => (
-                                <option key={company.id} value={company.id}>
-                                    {company.name}
-                                </option>
-                            ))}
-                        </select>
-                        {companiesError && <p className="mt-1 text-sm text-red-600">{companiesError}</p>}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setShowCreateCompany((isVisible) => !isVisible);
-                                setCreateCompanyMessage("");
-                                setCreateCompanyMessageType("");
-                            }}
-                            className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-                        >
-                            {showCreateCompany ? "Cancel" : "Create New Company"}
-                        </button>
+                <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
+                    Workspace
+                </p>
+                <nav aria-label="Recruiter navigation" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Company Profile";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:mt-5 lg:w-full"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </aside>
 
-                        {showCreateCompany && (
-                            <div className="mt-4 space-y-3 rounded-md border border-gray-200 p-4">
-                                <div>
-                                    <label htmlFor="new-company-name" className="mb-1 block text-sm font-medium text-gray-700">
-                                        Company Name
-                                    </label>
-                                    <input
-                                        id="new-company-name"
-                                        name="name"
-                                        type="text"
-                                        value={newCompany.name}
-                                        onChange={handleCompanyChange}
-                                        className={inputClassName}
-                                        required
-                                    />
+            <div className="min-w-0">
+                <header className="border-b border-slate-200 bg-white">
+                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+                        <p className="text-sm font-medium text-slate-500">Recruiter workspace</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                            Company Profile
+                        </h1>
+                    </div>
+                </header>
+
+                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                    <section className="mb-7">
+                        <p className="text-sm font-medium text-blue-700">Your account</p>
+                        <h2 className="mt-1 text-xl font-bold text-slate-900">Recruiter profile</h2>
+                        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+                            Manage your company affiliation and the contact details candidates and colleagues use to reach you.
+                        </p>
+                    </section>
+
+                    {isLoading ? (
+                        <section aria-live="polite" className="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+                            <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-700" aria-hidden="true" />
+                            <p className="mt-4 text-sm font-medium text-slate-700">Loading profile...</p>
+                        </section>
+                    ) : loadError ? (
+                        <section role="alert" className="rounded-xl border border-rose-200 bg-white px-6 py-12 text-center shadow-sm">
+                            <p className="text-base font-semibold text-slate-900">Profile could not be loaded</p>
+                            <p className="mx-auto mt-2 max-w-lg text-sm text-rose-700">{loadError}</p>
+                        </section>
+                    ) : (
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <section aria-labelledby="company-details-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div className="mb-5 border-b border-slate-100 pb-4">
+                                    <h3 id="company-details-heading" className="text-base font-bold text-slate-900">Company details</h3>
+                                    <p className="mt-1 text-sm text-slate-500">Choose the company associated with your recruiter account.</p>
                                 </div>
 
-                                <div>
-                                    <label htmlFor="new-company-description" className="mb-1 block text-sm font-medium text-gray-700">
-                                        Description
-                                    </label>
-                                    <textarea
-                                        id="new-company-description"
-                                        name="description"
-                                        value={newCompany.description}
-                                        onChange={handleCompanyChange}
-                                        className={inputClassName}
-                                        rows="3"
-                                    />
-                                </div>
+                                <div className="grid gap-5 md:grid-cols-2">
+                                    <div>
+                                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">Company Name</span>
+                                        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+                                            {profile.company_name || "No company assigned"}
+                                        </p>
+                                    </div>
 
-                                <div>
-                                    <label htmlFor="new-company-website" className="mb-1 block text-sm font-medium text-gray-700">
-                                        Website
-                                    </label>
-                                    <input
-                                        id="new-company-website"
-                                        name="website"
-                                        type="url"
-                                        value={newCompany.website}
-                                        onChange={handleCompanyChange}
-                                        className={inputClassName}
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="new-company-location" className="mb-1 block text-sm font-medium text-gray-700">
-                                        Location
-                                    </label>
-                                    <input
-                                        id="new-company-location"
-                                        name="location"
-                                        type="text"
-                                        value={newCompany.location}
-                                        onChange={handleCompanyChange}
-                                        className={inputClassName}
-                                    />
+                                    <div>
+                                        <label htmlFor="company_id" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            Company
+                                        </label>
+                                        <select
+                                            id="company_id"
+                                            name="company_id"
+                                            value={profile.company_id}
+                                            onChange={handleChange}
+                                            className={inputClassName}
+                                        >
+                                            <option value="">Select a company</option>
+                                            {companiesLoading && <option disabled>Loading companies...</option>}
+                                            {companies.map((company) => (
+                                                <option key={company.id} value={company.id}>
+                                                    {company.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {companiesError && <p role="alert" className="mt-2 text-sm text-rose-700">{companiesError}</p>}
+                                    </div>
                                 </div>
 
                                 <button
                                     type="button"
-                                    onClick={handleCreateCompany}
-                                    disabled={isCreatingCompany}
-                                    className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                    aria-expanded={showCreateCompany}
+                                    onClick={() => {
+                                        setShowCreateCompany((isVisible) => !isVisible);
+                                        setCreateCompanyMessage("");
+                                        setCreateCompanyMessageType("");
+                                    }}
+                                    className="mt-4 text-sm font-semibold text-blue-700 hover:text-blue-900"
                                 >
-                                    {isCreatingCompany ? "Creating..." : "Create Company"}
+                                    {showCreateCompany ? "Cancel" : "Create New Company"}
                                 </button>
 
+                                {showCreateCompany && (
+                                    <section aria-labelledby="new-company-heading" className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                                        <div className="mb-4">
+                                            <h4 id="new-company-heading" className="text-sm font-bold text-slate-900">New company</h4>
+                                            <p className="mt-1 text-sm text-slate-500">Add the company information to your workspace.</p>
+                                        </div>
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div>
+                                                <label htmlFor="new-company-name" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                                    Company Name
+                                                </label>
+                                                <input
+                                                    id="new-company-name"
+                                                    name="name"
+                                                    type="text"
+                                                    value={newCompany.name}
+                                                    onChange={handleCompanyChange}
+                                                    className={inputClassName}
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label htmlFor="new-company-website" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                                    Website
+                                                </label>
+                                                <input
+                                                    id="new-company-website"
+                                                    name="website"
+                                                    type="url"
+                                                    value={newCompany.website}
+                                                    onChange={handleCompanyChange}
+                                                    className={inputClassName}
+                                                />
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label htmlFor="new-company-description" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                                    Description
+                                                </label>
+                                                <textarea
+                                                    id="new-company-description"
+                                                    name="description"
+                                                    value={newCompany.description}
+                                                    onChange={handleCompanyChange}
+                                                    className={inputClassName}
+                                                    rows="3"
+                                                />
+                                            </div>
+
+                                            <div className="sm:col-span-2">
+                                                <label htmlFor="new-company-location" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                                    Location
+                                                </label>
+                                                <input
+                                                    id="new-company-location"
+                                                    name="location"
+                                                    type="text"
+                                                    value={newCompany.location}
+                                                    onChange={handleCompanyChange}
+                                                    className={inputClassName}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleCreateCompany}
+                                            disabled={isCreatingCompany}
+                                            className="mt-4 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                        >
+                                            {isCreatingCompany ? "Creating..." : "Create Company"}
+                                        </button>
+                                    </section>
+                                )}
+                                {createCompanyMessage && (
+                                    <p
+                                        role={createCompanyMessageType === "success" ? "status" : "alert"}
+                                        className={`mt-3 text-sm ${
+                                            createCompanyMessageType === "success" ? "text-emerald-700" : "text-rose-700"
+                                        }`}
+                                    >
+                                        {createCompanyMessage}
+                                    </p>
+                                )}
+                            </section>
+
+                            <section aria-labelledby="contact-details-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div className="mb-5 border-b border-slate-100 pb-4">
+                                    <h3 id="contact-details-heading" className="text-base font-bold text-slate-900">Contact details</h3>
+                                    <p className="mt-1 text-sm text-slate-500">Keep your recruiter contact information up to date.</p>
+                                </div>
+                                <div className="grid gap-5 md:grid-cols-2">
+                                    <div>
+                                        <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            Phone
+                                        </label>
+                                        <input
+                                            id="phone"
+                                            name="phone"
+                                            type="tel"
+                                            value={profile.phone}
+                                            onChange={handleChange}
+                                            className={inputClassName}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="job_title" className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                            Job Title
+                                        </label>
+                                        <input
+                                            id="job_title"
+                                            name="job_title"
+                                            type="text"
+                                            value={profile.job_title}
+                                            onChange={handleChange}
+                                            className={inputClassName}
+                                        />
+                                    </div>
+                                </div>
+                            </section>
+
+                            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+                                {message && (
+                                    <p
+                                        role={messageType === "success" ? "status" : "alert"}
+                                        className={`text-sm sm:mr-auto ${
+                                            messageType === "success" ? "text-emerald-700" : "text-rose-700"
+                                        }`}
+                                    >
+                                        {message}
+                                    </p>
+                                )}
+                                <button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="inline-flex justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                >
+                                    {isSubmitting ? "Saving..." : "Save Profile"}
+                                </button>
                             </div>
-                        )}
-                        {createCompanyMessage && (
-                            <p
-                                className={`mt-2 text-sm ${
-                                    createCompanyMessageType === "success" ? "text-green-600" : "text-red-600"
-                                }`}
-                            >
-                                {createCompanyMessage}
-                            </p>
-                        )}
-                    </div>
-
-                    <div>
-                        <label htmlFor="phone" className="mb-1 block text-sm font-medium text-gray-700">
-                            Phone
-                        </label>
-                        <input
-                            id="phone"
-                            name="phone"
-                            type="tel"
-                            value={profile.phone}
-                            onChange={handleChange}
-                            className={inputClassName}
-                        />
-                    </div>
-
-                    <div>
-                        <label htmlFor="job_title" className="mb-1 block text-sm font-medium text-gray-700">
-                            Job Title
-                        </label>
-                        <input
-                            id="job_title"
-                            name="job_title"
-                            type="text"
-                            value={profile.job_title}
-                            onChange={handleChange}
-                            className={inputClassName}
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
-                    >
-                        {isSubmitting ? "Saving..." : "Save Profile"}
-                    </button>
-                </form>
-
-                {message && (
-                    <p
-                        className={`mt-5 text-center text-sm ${
-                            messageType === "success" ? "text-green-600" : "text-red-600"
-                        }`}
-                    >
-                        {message}
-                    </p>
-                )}
+                        </form>
+                    )}
+                </div>
             </div>
         </main>
     );
