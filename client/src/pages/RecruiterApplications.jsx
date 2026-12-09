@@ -133,7 +133,7 @@ function RecruiterApplications() {
                         <Icon name="briefcase" />
                     </span>
                     <div>
-                        <p className="text-sm font-bold tracking-wide text-white">TalentDesk</p>
+                        <p className="text-sm font-bold tracking-wide text-white">Job Portal</p>
                         <p className="mt-0.5 text-xs text-slate-400">Recruiter workspace</p>
                     </div>
                 </div>
