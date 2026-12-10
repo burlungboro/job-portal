@@ -9,6 +9,35 @@ const emptyProfile = {
     bio: "",
 };
 
+const navigationItems = [
+    { label: "Dashboard", to: "/candidate", icon: "grid" },
+    { label: "Browse Jobs", to: "/jobs", icon: "briefcase" },
+    { label: "My Applications", to: "/applications", icon: "applications" },
+    { label: "Profile", to: "/candidate/profile", icon: "user" },
+];
+
+const iconPaths = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
+    applications: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    user: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+};
+
+const Icon = ({ name, className = "h-5 w-5" }) => (
+    <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
+
 const CandidateProfile = () => {
     const [profile, setProfile] = useState(emptyProfile);
     const [isLoading, setIsLoading] = useState(true);
@@ -179,64 +208,304 @@ const CandidateProfile = () => {
     ].filter(Boolean).length;
     const profileCompletion = Math.round((completedProfileItems / 6) * 100);
 
-    if (isLoading) {
-        return (
-            <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-10">
-                <div className="mx-auto max-w-6xl rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">Loading profile...</div>
-            </main>
-        );
-    }
-
-    if (loadError) {
-        return (
-            <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-10">
-                <div className="mx-auto max-w-6xl rounded-xl border border-rose-200 bg-white p-8 text-center text-sm text-rose-600">{loadError}</div>
-            </main>
-        );
-    }
-
     return (
-        <main className="min-h-screen bg-slate-50 text-slate-900">
-            <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
-                <aside className="flex w-full flex-col border-b border-slate-200 bg-white px-5 py-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-                    <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white">J</div><span className="text-xl font-bold tracking-tight text-slate-900">JobPortal</span></div>
-                    <nav className="mt-8 flex gap-2 overflow-x-auto lg:flex-col" aria-label="Main navigation">
-                        <Link to="/candidate" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Dashboard</Link>
-                        <Link to="/jobs" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 
-                        ext-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Browse Jobs</Link>
-                        <Link to="/applications" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">My Applications</Link>
-                        <Link to="/candidate/profile" className="flex min-w-fit items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">Profile</Link>
-                    </nav>
-                </aside>
-
-                <div className="min-w-0 flex-1 px-5 py-7 sm:px-8 lg:px-12 lg:py-10">
-                    <header className="flex items-end justify-between gap-4 border-b border-slate-200 pb-7">
-                        <div><p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">My profile</p><h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Candidate Profile</h1><p className="mt-3 max-w-2xl text-base text-slate-500">Maintain your professional profile so employers can get to know your experience and strengths.</p></div>
-                        <Link to="/candidate" className="hidden shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-700 sm:block">Back to Dashboard</Link>
-                    </header>
-
-                    <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-                        <form onSubmit={handleSubmit} className="order-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:order-1">
-                            <div className="mb-6"><h2 className="text-lg font-bold text-slate-900">Profile information</h2><p className="mt-1 text-sm text-slate-500">Keep your contact details and professional summary up to date.</p></div>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div><label htmlFor="phone" className="mb-2 block text-sm font-semibold text-slate-700">Phone</label><input id="phone" name="phone" type="tel" value={profile.phone} onChange={handleChange} className={inputClassName} maxLength={20} /></div>
-                                <div><label htmlFor="location" className="mb-2 block text-sm font-semibold text-slate-700">Location</label><input id="location" name="location" type="text" value={profile.location} onChange={handleChange} className={inputClassName} maxLength={150} /></div>
-                            </div>
-                            <div className="mt-5"><label htmlFor="headline" className="mb-2 block text-sm font-semibold text-slate-700">Headline</label><input id="headline" name="headline" type="text" value={profile.headline} onChange={handleChange} className={inputClassName} maxLength={200} /><p className="mt-2 text-right text-xs font-medium text-slate-400">{profile.headline.length} / 200</p></div>
-                            <div className="mt-5"><label htmlFor="bio" className="mb-2 block text-sm font-semibold text-slate-700">Bio</label><textarea id="bio" name="bio" value={profile.bio} onChange={handleChange} className={inputClassName} rows="6" maxLength={2000} /><p className="mt-2 text-right text-xs font-medium text-slate-400">{profile.bio.length} / 2000</p></div>
-                            <button type="submit" disabled={isSubmitting} className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300">{isSubmitting ? "Saving..." : "Save Profile"}</button>
-                        </form>
-
-                        <div className="order-1 flex flex-col gap-6 xl:order-2">
-                            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="flex items-end justify-between gap-4"><div><p className="text-sm font-semibold text-slate-500">Profile completion</p><p className="mt-2 text-4xl font-bold tracking-tight text-blue-600">{profileCompletion}%</p></div><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><span className="text-xl font-bold">✓</span></div></div><div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${profileCompletion}%` }} /></div><p className="mt-3 text-xs text-slate-500">Complete your profile to stand out to employers.</p></section>
-
-                            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-5"><h2 className="font-bold text-slate-900">Profile picture</h2><p className="mt-1 text-sm text-slate-500">Use a professional photo.</p></div><div className="flex flex-col items-center">{profilePictureUrl ? <img src={`http://localhost:5000${profilePictureUrl}`} alt="Profile" className="mb-5 h-28 w-28 rounded-full object-cover ring-4 ring-blue-50" /> : <div className="mb-5 flex h-28 w-28 items-center justify-center rounded-full bg-slate-100 text-sm font-medium text-slate-400">No photo</div>}<input id="profile-picture" name="profile_picture" type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(event) => { setSelectedProfilePictureFile(event.target.files?.[0] || null); }} className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100" /><button type="button" onClick={handleProfilePictureUpload} disabled={isUploadingProfilePicture} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300">{isUploadingProfilePicture ? "Uploading..." : "Upload Profile Picture"}</button></div></section>
-
-                            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-5"><h2 className="font-bold text-slate-900">Resume</h2><p className="mt-1 text-sm text-slate-500">Share your latest resume.</p></div><input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx" onChange={(event) => { setSelectedResumeFile(event.target.files?.[0] || null); }} className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-sky-700 hover:file:bg-sky-100" /><button type="button" onClick={handleResumeUpload} disabled={isUploading} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300">{isUploading ? "Uploading..." : "Upload Resume"}</button>{uploadedResumeUrl && <a href={`http://localhost:5000${uploadedResumeUrl}`} target="_blank" rel="noopener noreferrer" className="mt-4 block text-center text-sm font-semibold text-blue-600 hover:text-blue-700">View Resume <span aria-hidden="true">-&gt;</span></a>}</section>
-                        </div>
+        <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
+                        <Icon name="briefcase" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-bold tracking-wide text-white">Job Portal</p>
+                        <p className="mt-0.5 text-xs text-slate-400">Candidate workspace</p>
                     </div>
+                </div>
 
-                    {message && <p className={`mt-6 rounded-xl border px-4 py-3 text-center text-sm font-medium ${messageType === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}>{message}</p>}
+                <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
+                    Workspace
+                </p>
+                <nav
+                    aria-label="Candidate navigation"
+                    className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0"
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Profile";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                </nav>
+            </aside>
+
+            <div className="min-w-0">
+                <header className="border-b border-slate-200 bg-white">
+                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+                        <p className="text-sm font-medium text-slate-500">Candidate workspace</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                            Candidate Profile
+                        </h1>
+                        <p className="mt-2 text-sm text-slate-500">
+                            Keep your professional details up to date and put your best foot forward with employers.
+                        </p>
+                    </div>
+                </header>
+
+                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                    {isLoading ? (
+                        <div
+                            className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 shadow-sm"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            Loading profile...
+                        </div>
+                    ) : loadError ? (
+                        <section
+                            className="rounded-xl border border-rose-200 bg-white p-10 text-center text-sm font-medium text-rose-600 shadow-sm"
+                            role="alert"
+                        >
+                            {loadError}
+                        </section>
+                    ) : (
+                        <>
+                            {message && (
+                                <p
+                                    role={messageType === "error" ? "alert" : "status"}
+                                    className={`mb-6 rounded-xl border px-4 py-3 text-sm font-medium ${
+                                        messageType === "success"
+                                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                            : "border-rose-200 bg-rose-50 text-rose-700"
+                                    }`}
+                                >
+                                    {message}
+                                </p>
+                            )}
+
+                            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+                                >
+                                    <div className="mb-7 border-b border-slate-100 pb-5">
+                                        <p className="text-sm font-semibold text-blue-700">Your details</p>
+                                        <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                                            Profile information
+                                        </h2>
+                                        <p className="mt-2 text-sm leading-6 text-slate-500">
+                                            Share the details employers need to learn about your background and reach you.
+                                        </p>
+                                    </div>
+
+                                    <div className="grid gap-5 sm:grid-cols-2">
+                                        <div>
+                                            <label htmlFor="phone" className="mb-2 block text-sm font-semibold text-slate-700">
+                                                Phone
+                                            </label>
+                                            <input
+                                                id="phone"
+                                                name="phone"
+                                                type="tel"
+                                                value={profile.phone}
+                                                onChange={handleChange}
+                                                className={inputClassName}
+                                                maxLength={20}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label htmlFor="location" className="mb-2 block text-sm font-semibold text-slate-700">
+                                                Location
+                                            </label>
+                                            <input
+                                                id="location"
+                                                name="location"
+                                                type="text"
+                                                value={profile.location}
+                                                onChange={handleChange}
+                                                className={inputClassName}
+                                                maxLength={150}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-6">
+                                        <label htmlFor="headline" className="mb-2 block text-sm font-semibold text-slate-700">
+                                            Headline
+                                        </label>
+                                        <input
+                                            id="headline"
+                                            name="headline"
+                                            type="text"
+                                            value={profile.headline}
+                                            onChange={handleChange}
+                                            className={inputClassName}
+                                            maxLength={200}
+                                            placeholder="e.g. Product designer focused on accessible experiences"
+                                        />
+                                        <p className="mt-2 text-right text-xs font-medium text-slate-400">
+                                            {profile.headline.length} / 200
+                                        </p>
+                                    </div>
+
+                                    <div className="mt-5">
+                                        <label htmlFor="bio" className="mb-2 block text-sm font-semibold text-slate-700">
+                                            Bio
+                                        </label>
+                                        <textarea
+                                            id="bio"
+                                            name="bio"
+                                            value={profile.bio}
+                                            onChange={handleChange}
+                                            className={`${inputClassName} min-h-40 resize-y leading-6`}
+                                            rows="6"
+                                            maxLength={2000}
+                                            placeholder="Introduce yourself, your experience, and what you are looking for next."
+                                        />
+                                        <p className="mt-2 text-right text-xs font-medium text-slate-400">
+                                            {profile.bio.length} / 2000
+                                        </p>
+                                    </div>
+
+                                    <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
+                                        <p className="text-xs text-slate-500">Your information helps employers understand your fit.</p>
+                                        <button
+                                            type="submit"
+                                            disabled={isSubmitting}
+                                            className="inline-flex min-w-36 items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                        >
+                                            {isSubmitting ? "Saving..." : "Save Profile"}
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div className="flex flex-col gap-5">
+                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-500">Profile completion</p>
+                                                <p className="mt-2 text-4xl font-bold tracking-tight text-slate-900">
+                                                    {profileCompletion}
+                                                    <span className="text-2xl text-blue-700">%</span>
+                                                </p>
+                                            </div>
+                                            <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700">
+                                                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <path d="M20 6 9 17l-5-5" />
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <div
+                                            className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+                                            role="progressbar"
+                                            aria-label="Profile completion"
+                                            aria-valuemin="0"
+                                            aria-valuemax="100"
+                                            aria-valuenow={profileCompletion}
+                                        >
+                                            <div
+                                                className="h-full rounded-full bg-blue-600 transition-all"
+                                                style={{ width: `${profileCompletion}%` }}
+                                            />
+                                        </div>
+                                        <p className="mt-3 text-xs leading-5 text-slate-500">
+                                            {completedProfileItems} of 6 profile details complete. Add the rest to stand out to employers.
+                                        </p>
+                                    </section>
+
+                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                        <div className="mb-5">
+                                            <p className="text-sm font-semibold text-blue-700">Make it personal</p>
+                                            <h2 className="mt-1 text-lg font-bold text-slate-900">Profile picture</h2>
+                                            <p className="mt-1 text-sm leading-5 text-slate-500">
+                                                Add a professional photo to help employers recognize you.
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-col items-center">
+                                            {profilePictureUrl ? (
+                                                <img
+                                                    src={`http://localhost:5000${profilePictureUrl}`}
+                                                    alt="Profile"
+                                                    className="mb-5 h-28 w-28 rounded-full object-cover ring-4 ring-blue-50"
+                                                />
+                                            ) : (
+                                                <div className="mb-5 grid h-28 w-28 place-items-center rounded-full border border-dashed border-slate-300 bg-slate-50 text-sm font-medium text-slate-400">
+                                                    No photo
+                                                </div>
+                                            )}
+                                            <input
+                                                id="profile-picture"
+                                                name="profile_picture"
+                                                type="file"
+                                                accept=".jpg,.jpeg,.png,.webp"
+                                                onChange={(event) => {
+                                                    setSelectedProfilePictureFile(event.target.files?.[0] || null);
+                                                }}
+                                                className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={handleProfilePictureUpload}
+                                                disabled={isUploadingProfilePicture}
+                                                className="mt-4 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                            >
+                                                {isUploadingProfilePicture ? "Uploading..." : "Upload Profile Picture"}
+                                            </button>
+                                        </div>
+                                    </section>
+
+                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                        <div className="mb-5">
+                                            <p className="text-sm font-semibold text-blue-700">Showcase your experience</p>
+                                            <h2 className="mt-1 text-lg font-bold text-slate-900">Resume</h2>
+                                            <p className="mt-1 text-sm leading-5 text-slate-500">
+                                                Upload your latest resume for employers to review.
+                                            </p>
+                                        </div>
+                                        <input
+                                            id="resume"
+                                            name="resume"
+                                            type="file"
+                                            accept=".pdf,.doc,.docx"
+                                            onChange={(event) => {
+                                                setSelectedResumeFile(event.target.files?.[0] || null);
+                                            }}
+                                            className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={handleResumeUpload}
+                                            disabled={isUploading}
+                                            className="mt-4 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                        >
+                                            {isUploading ? "Uploading..." : "Upload Resume"}
+                                        </button>
+                                        {uploadedResumeUrl && (
+                                            <a
+                                                href={`http://localhost:5000${uploadedResumeUrl}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-slate-50"
+                                            >
+                                                View Resume
+                                                <span aria-hidden="true">-&gt;</span>
+                                            </a>
+                                        )}
+                                    </section>
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </main>
