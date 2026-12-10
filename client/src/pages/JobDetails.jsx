@@ -2,6 +2,33 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 
+const iconPaths = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
+    applications: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    user: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    location: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z M12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    salary: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+    experience: "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+    deadline: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z",
+    company: "M3 21h18M5 21V7l8-4v18m0-14h6v14m-12-9h.01M8 12h.01M8 15h.01M8 18h.01M16 11h.01M16 14h.01M16 17h.01",
+};
+
+const Icon = ({ name, className = "h-5 w-5" }) => (
+    <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
+
 function JobDetails() {
     const { id } = useParams();
     const [job, setJob] = useState(null);
@@ -47,161 +74,253 @@ function JobDetails() {
         fetchJob();
     }, [id]);
 
-    if (loading) {
-        return (
-            <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-10">
-                <div className="mx-auto max-w-6xl rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-                    Loading job...
-                </div>
-            </main>
-        );
-    }
+    const salary =
+        job?.salary_min != null && job?.salary_max != null
+            ? `₹${Number(job.salary_min).toLocaleString("en-IN")} – ₹${Number(job.salary_max).toLocaleString("en-IN")}`
+            : job?.salary_min != null
+              ? `₹${Number(job.salary_min).toLocaleString("en-IN")}+`
+              : job?.salary_max != null
+                ? `Up to ₹${Number(job.salary_max).toLocaleString("en-IN")}`
+                : "Not specified";
 
-    if (notFound) {
-        return (
-            <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-10">
-                <div className="mx-auto max-w-6xl rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-                    Job not found.
-                </div>
-            </main>
-        );
-    }
-
-    if (error) {
-        return (
-            <main className="min-h-screen bg-slate-50 p-6 text-slate-900 sm:p-10">
-                <div className="mx-auto max-w-6xl rounded-xl border border-rose-200 bg-white p-8 text-center text-sm text-rose-600 shadow-sm">
-                    {error}
-                </div>
-            </main>
-        );
-    }
+    const informationCards = job
+        ? [
+              { label: "Location", value: job.location || "Not specified", icon: "location" },
+              { label: "Salary", value: salary, icon: "salary" },
+              { label: "Experience", value: job.experience_required || "Not specified", icon: "experience" },
+              { label: "Application deadline", value: job.application_deadline || "Not specified", icon: "deadline" },
+          ]
+        : [];
 
     return (
-        <main className="min-h-screen bg-slate-50 text-slate-900">
-            <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
-                <aside className="flex w-full flex-col border-b border-slate-200 bg-white px-5 py-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white">J</div>
-                        <span className="text-xl font-bold tracking-tight text-slate-900">JobPortal</span>
+        <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
+                        <Icon name="briefcase" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-bold tracking-wide text-white">Job Portal</p>
+                        <p className="mt-0.5 text-xs text-slate-400">Candidate workspace</p>
                     </div>
+                </div>
 
-                    <nav className="mt-8 flex gap-2 overflow-x-auto lg:flex-col" aria-label="Main navigation">
-                        <Link to="/candidate" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" /></svg>
-                            Dashboard
-                        </Link>
-                        <Link to="/jobs" className="flex min-w-fit items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M6 7V5h12v2m-14 0v12h16V7M9 12h6" /></svg>
-                            Browse Jobs
-                        </Link>
-                        <Link to="/applications" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M7 3h10v18H7zM9 7h6m-6 4h6m-6 4h4" /></svg>
-                            My Applications
-                        </Link>
-                        <Link to="/candidate/profile" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
-                            Profile
-                        </Link>
-                    </nav>
-                </aside>
-
-                <div className="min-w-0 flex-1 px-5 py-7 sm:px-8 lg:px-12 lg:py-10">
-                    <Link to="/jobs" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-blue-700">
-                        <span aria-hidden="true">&lt;-</span> Back to Jobs
+                <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
+                    Workspace
+                </p>
+                <nav
+                    aria-label="Candidate navigation"
+                    className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0"
+                >
+                    <Link
+                        to="/candidate"
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:w-full"
+                    >
+                        <Icon name="grid" className="h-[18px] w-[18px]" />
+                        <span>Dashboard</span>
                     </Link>
+                    <Link
+                        to="/jobs"
+                        aria-current="page"
+                        className="flex shrink-0 items-center gap-3 rounded-lg bg-blue-500/15 px-3 py-2.5 text-sm font-medium text-blue-300 lg:w-full"
+                    >
+                        <Icon name="briefcase" className="h-[18px] w-[18px]" />
+                        <span>Browse Jobs</span>
+                    </Link>
+                    <Link
+                        to="/applications"
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:w-full"
+                    >
+                        <Icon name="applications" className="h-[18px] w-[18px]" />
+                        <span>My Applications</span>
+                    </Link>
+                    <Link
+                        to="/candidate/profile"
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:w-full"
+                    >
+                        <Icon name="user" className="h-[18px] w-[18px]" />
+                        <span>Profile</span>
+                    </Link>
+                </nav>
+            </aside>
 
-                    <header className="mt-6 border-b border-slate-200 pb-8">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">Job opportunity</p>
-                                <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{job.title}</h1>
-                                <p className="mt-3 text-base font-semibold text-blue-600">{job.company_name || "Company not specified"}</p>
-                            </div>
-                            <span className="w-fit rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">{job.employment_type}</span>
+            <div className="min-w-0">
+                <header className="border-b border-slate-200 bg-white">
+                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+                        <p className="text-sm font-medium text-slate-500">Candidate workspace</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                            Job Details
+                        </h1>
+                    </div>
+                </header>
+
+                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                    {loading ? (
+                        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 shadow-sm" role="status" aria-live="polite">
+                            Loading job...
                         </div>
-
-                        <div className="mt-6 grid gap-4 text-sm text-slate-600 sm:grid-cols-2 xl:grid-cols-4">
-                            <p><span className="font-semibold text-slate-800">Location</span><br />{job.location || "Not specified"}</p>
-                            <p><span className="font-semibold text-slate-800">Salary</span><br />
-                                {job.salary_min != null && job.salary_max != null
-                                    ? `₹${Number(job.salary_min).toLocaleString("en-IN")} – ₹${Number(job.salary_max).toLocaleString("en-IN")}`
-                                    : job.salary_min != null
-                                      ? `₹${Number(job.salary_min).toLocaleString("en-IN")}+`
-                                      : job.salary_max != null
-                                        ? `Up to ₹${Number(job.salary_max).toLocaleString("en-IN")}`
-                                        : "Not specified"}
-                            </p>
-                            <p><span className="font-semibold text-slate-800">Experience</span><br />{job.experience_required || "Not specified"}</p>
-                            <p><span className="font-semibold text-slate-800">Application deadline</span><br />{job.application_deadline || "Not specified"}</p>
+                    ) : notFound ? (
+                        <section className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+                            <p className="text-base font-semibold text-slate-800">Job not found.</p>
+                            <Link to="/jobs" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-800">
+                                Back to Jobs
+                            </Link>
+                        </section>
+                    ) : error ? (
+                        <div className="rounded-xl border border-rose-200 bg-white p-10 text-center text-sm font-medium text-rose-600 shadow-sm" role="alert">
+                            {error}
                         </div>
-                    </header>
+                    ) : (
+                        <>
+                            <Link
+                                to="/jobs"
+                                className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-800"
+                            >
+                                <span aria-hidden="true">&larr;</span> Back to Jobs
+                            </Link>
 
-                    <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-                        <div className="space-y-6">
-                            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="job-description-heading">
-                                <h2 id="job-description-heading" className="text-xl font-bold text-slate-900">Job Description</h2>
-                                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">{job.description || "No description provided."}</p>
+                            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="job-title">
+                                <div className="flex flex-wrap items-start justify-between gap-5">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">
+                                            Job opportunity
+                                        </p>
+                                        <h2 id="job-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-[34px]">
+                                            {job.title}
+                                        </h2>
+                                        <p className="mt-2 text-base font-semibold text-slate-600">
+                                            {job.company_name || "Company not specified"}
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                                            {job.employment_type
+                                                ? job.employment_type.replaceAll("_", " ")
+                                                : "Employment type not specified"}
+                                        </span>
+                                        <span className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${job.status === "OPEN" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                                            {job.status}
+                                        </span>
+                                    </div>
+                                </div>
                             </section>
 
-                            {job.skills_required && (
-                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="job-skills-heading">
-                                    <h2 id="job-skills-heading" className="text-xl font-bold text-slate-900">Skills</h2>
-                                    <div className="mt-4 flex flex-wrap gap-2">
-                                        {job.skills_required.split(",").map((skill) => (
-                                            <span key={skill} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{skill.trim()}</span>
+                            <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+                                <div className="min-w-0 space-y-6">
+                                    <section className="grid gap-4 sm:grid-cols-2" aria-label="Job information">
+                                        {informationCards.map((item) => (
+                                            <div key={item.label} className="flex min-h-[112px] items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
+                                                    <Icon name={item.icon} className="h-5 w-5" />
+                                                </span>
+                                                <div className="min-w-0 pt-0.5">
+                                                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{item.label}</p>
+                                                    <p className="mt-2 break-words text-sm font-semibold leading-5 text-slate-800">{item.value}</p>
+                                                </div>
+                                            </div>
                                         ))}
+                                    </section>
+
+                                    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7" aria-labelledby="job-description-heading">
+                                        <div className="flex items-center gap-3">
+                                            <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-700">
+                                                <Icon name="briefcase" className="h-5 w-5" />
+                                            </span>
+                                            <h2 id="job-description-heading" className="text-lg font-bold text-slate-900">Job Description</h2>
+                                        </div>
+                                        <p className="mt-5 whitespace-pre-line text-sm leading-7 text-slate-600">
+                                            {job.description || "No description provided."}
+                                        </p>
+                                    </section>
+
+                                    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7" aria-labelledby="job-skills-heading">
+                                        <div className="flex items-center gap-3">
+                                            <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-700">
+                                                <Icon name="applications" className="h-5 w-5" />
+                                            </span>
+                                            <div>
+                                                <h2 id="job-skills-heading" className="text-lg font-bold text-slate-900">Required Skills</h2>
+                                                <p className="mt-0.5 text-sm text-slate-500">Key skills for this role</p>
+                                            </div>
+                                        </div>
+                                        {job.skills_required ? (
+                                            <div className="mt-5 flex flex-wrap gap-2">
+                                                {job.skills_required.split(",").map((skill) => (
+                                                    <span key={skill} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                                                        {skill.trim()}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="mt-5 text-sm leading-6 text-slate-500">No specific skills listed.</p>
+                                        )}
+                                    </section>
+
+                                    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7" aria-labelledby="company-heading">
+                                        <div className="flex items-center gap-3">
+                                            <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50 text-blue-700">
+                                                <Icon name="company" className="h-5 w-5" />
+                                            </span>
+                                            <div>
+                                                <h2 id="company-heading" className="text-lg font-bold text-slate-900">Company Information</h2>
+                                                <p className="mt-0.5 text-sm text-slate-500">About the hiring organization</p>
+                                            </div>
+                                        </div>
+                                        <p className="mt-5 text-sm font-semibold text-slate-800">
+                                            {job.company_name || "Company not specified"}
+                                        </p>
+                                    </section>
+                                </div>
+
+                                <section className="rounded-xl border border-blue-100 bg-white p-6 shadow-md shadow-slate-200/60 xl:sticky xl:top-6 sm:p-7" aria-labelledby="apply-heading">
+                                    <div className="rounded-lg bg-blue-50 p-4">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Take the next step</p>
+                                        <h2 id="apply-heading" className="mt-1.5 text-xl font-bold tracking-tight text-slate-900">
+                                            Apply for This Job
+                                        </h2>
                                     </div>
-                                </section>
-                            )}
 
-                            {job.company_name && (
-                                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="company-heading">
-                                    <h2 id="company-heading" className="text-xl font-bold text-slate-900">Company</h2>
-                                    <p className="mt-3 text-sm font-semibold text-blue-600">{job.company_name}</p>
-                                </section>
-                            )}
-                        </div>
+                                    {job.status === "OPEN" ? (
+                                        <div className="mt-6">
+                                            <p className="text-sm leading-6 text-slate-600">
+                                                Introduce yourself and tell the hiring team why you're a great fit.
+                                            </p>
+                                            <label htmlFor="cover-letter" className="mb-2 mt-5 block text-sm font-semibold text-slate-700">
+                                                Cover letter
+                                            </label>
+                                            <textarea
+                                                id="cover-letter"
+                                                className="min-h-48 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                                rows="8"
+                                                value={coverLetter}
+                                                onChange={(event) => setCoverLetter(event.target.value)}
+                                                placeholder="Write a short cover letter..."
+                                            />
 
-                        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-labelledby="apply-heading">
-                            <div className="flex items-start justify-between gap-4">
-                                <div>
-                                    <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">Take the next step</p>
-                                    <h2 id="apply-heading" className="mt-2 text-2xl font-bold text-slate-900">Apply for this job</h2>
-                                </div>
-                                <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${job.status === "OPEN" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{job.status}</span>
+                                            <button
+                                                type="button"
+                                                onClick={handleApply}
+                                                disabled={hasApplied}
+                                                className="mt-4 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-300"
+                                            >
+                                                {hasApplied ? "Already Applied" : "Submit Application"}
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <p className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+                                            This job is not open for application.
+                                        </p>
+                                    )}
+
+                                    {applicationMessage && (
+                                        <p className={`mt-4 rounded-lg px-4 py-3 text-sm font-medium ${hasApplied ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`} role="status">
+                                            {applicationMessage}
+                                        </p>
+                                    )}
+                                </section>
                             </div>
-
-                            {job.status === "OPEN" ? (
-                                <div className="mt-6">
-                                    <label htmlFor="cover-letter" className="mb-2 block text-sm font-semibold text-slate-700">Cover letter</label>
-                                    <textarea
-                                        id="cover-letter"
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                        rows="8"
-                                        value={coverLetter}
-                                        onChange={(event) => setCoverLetter(event.target.value)}
-                                        placeholder="Write your cover letter"
-                                    />
-
-                                    <button
-                                        type="button"
-                                        onClick={handleApply}
-                                        disabled={hasApplied}
-                                        className="mt-4 w-full rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-                                    >
-                                        {hasApplied ? "Already Applied" : "Apply for this Job"}
-                                    </button>
-                                </div>
-                            ) : (
-                                <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">This job is not open for application.</p>
-                            )}
-
-                            {applicationMessage && (
-                                <p className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${hasApplied ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`} role="status">{applicationMessage}</p>
-                            )}
-                        </section>
-                    </div>
+                        </>
+                    )}
                 </div>
             </div>
         </main>

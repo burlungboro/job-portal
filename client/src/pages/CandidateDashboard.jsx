@@ -2,9 +2,49 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
+const navigationItems = [
+    { label: "Dashboard", to: "/candidate", icon: "grid" },
+    { label: "Browse Jobs", to: "/jobs", icon: "briefcase" },
+    { label: "My Applications", to: "/applications", icon: "applications" },
+    { label: "Profile", to: "/candidate/profile", icon: "user" },
+];
+
+const iconPaths = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+    briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
+    applications: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    user: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+    accepted: "M20 6 9 17l-5-5",
+    pending: "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
+    rejected: "m18 6-12 12M6 6l12 12",
+};
+
+const statusStyles = {
+    SUBMITTED: "bg-amber-50 text-amber-700 ring-amber-600/20",
+    REVIEWING: "bg-blue-50 text-blue-700 ring-blue-600/20",
+    ACCEPTED: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+    REJECTED: "bg-rose-50 text-rose-700 ring-rose-600/20",
+};
+
+const Icon = ({ name, className = "h-5 w-5" }) => (
+    <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+    >
+        <path d={iconPaths[name]} />
+    </svg>
+);
+
 const CandidateDashboard = () => {
     const navigate = useNavigate();
     const [loadingApplications, setLoadingApplications] = useState(true);
+    const [applications, setApplications] = useState([]);
     const [applicationStats, setApplicationStats] = useState({
         total: 0,
         submitted: 0,
@@ -17,24 +57,26 @@ const CandidateDashboard = () => {
         const fetchApplications = async () => {
             try {
                 const response = await api.get("/applications");
-                const applications = response.data.applications || [];
+                const fetchedApplications = response.data.applications || [];
+                setApplications(fetchedApplications);
 
                 setApplicationStats({
-                    total: applications.length,
-                    submitted: applications.filter(
+                    total: fetchedApplications.length,
+                    submitted: fetchedApplications.filter(
                         (application) => application.status === "SUBMITTED"
                     ).length,
-                    reviewing: applications.filter(
+                    reviewing: fetchedApplications.filter(
                         (application) => application.status === "REVIEWING"
                     ).length,
-                    accepted: applications.filter(
+                    accepted: fetchedApplications.filter(
                         (application) => application.status === "ACCEPTED"
                     ).length,
-                    rejected: applications.filter(
+                    rejected: fetchedApplications.filter(
                         (application) => application.status === "REJECTED"
                     ).length,
                 });
             } catch {
+                setApplications([]);
                 setApplicationStats({
                     total: 0,
                     submitted: 0,
@@ -69,147 +111,281 @@ const CandidateDashboard = () => {
         userName = "";
     }
 
+    const metrics = [
+        {
+            label: "Total applications",
+            value: applicationStats.total,
+            icon: "applications",
+            tone: "bg-blue-50 text-blue-700",
+        },
+        {
+            label: "Pending applications",
+            value: applicationStats.submitted + applicationStats.reviewing,
+            icon: "pending",
+            tone: "bg-amber-50 text-amber-700",
+        },
+        {
+            label: "Accepted applications",
+            value: applicationStats.accepted,
+            icon: "accepted",
+            tone: "bg-emerald-50 text-emerald-700",
+        },
+        {
+            label: "Rejected applications",
+            value: applicationStats.rejected,
+            icon: "rejected",
+            tone: "bg-rose-50 text-rose-700",
+        },
+    ];
+    const recentApplications = applications.slice(0, 5);
+
     return (
-        <main className="min-h-screen bg-slate-50 text-slate-900">
-            <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col lg:flex-row">
-                <aside className="flex w-full flex-col border-b border-slate-200 bg-white px-5 py-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:px-6 lg:py-8">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white">
-                            J
-                        </div>
-                        <span className="text-xl font-bold tracking-tight text-slate-900">
-                            JobPortal
-                        </span>
+        <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
+                        <Icon name="briefcase" />
+                    </span>
+                    <div>
+                        <p className="text-sm font-bold tracking-wide text-white">Job Portal</p>
+                        <p className="mt-0.5 text-xs text-slate-400">Candidate workspace</p>
                     </div>
+                </div>
 
-                    <nav className="mt-8 flex gap-2 overflow-x-auto lg:flex-col" aria-label="Main navigation">
-                        <Link
-                            to="/candidate"
-                            className="flex min-w-fit items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700"
-                        >
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" />
-                            </svg>
-                            Dashboard
-                        </Link>
-                        <Link to="/jobs" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <path d="M4 7h16M6 7V5h12v2m-14 0v12h16V7M9 12h6" />
-                            </svg>
-                            Browse Jobs
-                        </Link>
-                        <Link to="/applications" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <path d="M7 3h10v18H7zM9 7h6m-6 4h6m-6 4h4" />
-                            </svg>
-                            My Applications
-                        </Link>
-                        <Link to="/candidate/profile" className="flex min-w-fit items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <circle cx="12" cy="8" r="3" /><path d="M5 20a7 7 0 0 1 14 0" />
-                            </svg>
-                            Profile
-                        </Link>
-                    </nav>
-
-                    <button type="button" onClick={handleLogout} className="mt-6 flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600 lg:mt-auto">
-                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                            <path d="M10 17l5-5-5-5m5 5H3m9-9h7v14h-7" />
-                        </svg>
-                        Logout
+                <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
+                    Workspace
+                </p>
+                <nav
+                    aria-label="Candidate navigation"
+                    className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0"
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Dashboard";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white lg:mt-5 lg:w-full"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
                     </button>
-                </aside>
+                </nav>
+            </aside>
 
-                <div className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-12 lg:py-9">
-                    <header className="flex items-center justify-between gap-4 border-b border-slate-200 pb-6">
-                        <div className="relative hidden max-w-md flex-1 sm:block">
-                            <svg className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                <circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" />
-                            </svg>
-                            <div className="rounded-xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-sm text-slate-400">Search jobs, companies, or roles</div>
+            <div className="min-w-0">
+                <header className="border-b border-slate-200 bg-white">
+                    <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10">
+                        <div>
+                            <p className="text-sm font-medium text-slate-500">Candidate workspace</p>
+                            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                                Welcome{userName ? `, ${userName}` : " back"}
+                            </h1>
                         </div>
-                        <div className="ml-auto flex items-center gap-4">
-                            <button type="button" aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 hover:bg-white hover:text-blue-600">
-                                <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" />
-                                </svg>
-                                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-blue-600" />
-                            </button>
-                            <div className="flex items-center gap-3 border-l border-slate-200 pl-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                                    {userName ? userName.charAt(0).toUpperCase() : "U"}
-                                </div>
-                                <div className="hidden sm:block">
-                                    <p className="max-w-[160px] truncate text-sm font-semibold text-slate-800">{userName || "Candidate"}</p>
-                                    <p className="text-xs text-slate-500">Candidate account</p>
-                                </div>
+                        <div className="flex items-center gap-3">
+                            <div className="hidden text-right sm:block">
+                                <p className="text-sm font-semibold text-slate-800">{userName || "Candidate"}</p>
+                                <p className="text-xs text-slate-500">Candidate account</p>
+                            </div>
+                            <div
+                                className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800"
+                                aria-label={`${userName || "Candidate"} profile`}
+                            >
+                                {(userName || "C").slice(0, 1).toUpperCase()}
                             </div>
                         </div>
-                    </header>
+                    </div>
+                </header>
 
-                    <section className="py-8">
-                        <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">Your overview</p>
-                        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                            {userName ? `Good to see you, ${userName}` : "Welcome to your dashboard"}
-                        </h1>
-                        <p className="mt-3 max-w-2xl text-base text-slate-500">Track your applications and discover your next career opportunity.</p>
+                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                    <section className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p className="text-sm font-medium text-blue-700">Overview</p>
+                            <h2 className="mt-1 text-xl font-bold text-slate-900">Your job search at a glance</h2>
+                            <p className="mt-1 text-sm text-slate-500">
+                                Track your applications and discover your next career opportunity.
+                            </p>
+                        </div>
+                        <Link
+                            to="/jobs"
+                            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                        >
+                            <span className="text-lg leading-none" aria-hidden="true">+</span>
+                            Browse jobs
+                        </Link>
                     </section>
 
-                    <section aria-labelledby="application-summary">
-                        <div className="mb-4 flex items-center justify-between">
-                            <h2 id="application-summary" className="text-lg font-bold text-slate-900">Application summary</h2>
-                            <Link to="/applications" className="text-sm font-semibold text-blue-600 hover:text-blue-700">View all</Link>
-                        </div>
-                        {loadingApplications ? (
-                            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">Loading applications...</div>
-                        ) : (
-                            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                                {[
-                                    ["Total Applications", applicationStats.total, "text-blue-600", "bg-blue-50"],
-                                    ["Submitted", applicationStats.submitted, "text-sky-600", "bg-sky-50"],
-                                    ["Reviewing", applicationStats.reviewing, "text-amber-600", "bg-amber-50"],
-                                    ["Accepted", applicationStats.accepted, "text-emerald-600", "bg-emerald-50"],
-                                    ["Rejected", applicationStats.rejected, "text-rose-600", "bg-rose-50"],
-                                ].map(([label, value, textColor, iconBackground]) => (
-                                    <article key={label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <p className="text-sm font-medium leading-5 text-slate-500">{label}</p>
-                                            <span className={`h-2.5 w-2.5 rounded-full ${iconBackground}`} aria-hidden="true" />
-                                        </div>
-                                        <p className={`mt-5 text-3xl font-bold ${textColor}`}>{value}</p>
-                                    </article>
-                                ))}
+                    <section aria-label="Application statistics" className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        {metrics.map((metric) => (
+                            <article key={metric.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-500">{metric.label}</p>
+                                        <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                                            {loadingApplications ? "–" : metric.value}
+                                        </p>
+                                    </div>
+                                    <span className={`grid h-10 w-10 place-items-center rounded-lg ${metric.tone}`}>
+                                        <Icon name={metric.icon} />
+                                    </span>
+                                </div>
+                            </article>
+                        ))}
+                    </section>
+
+                    <section className="mb-9 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" aria-labelledby="recent-applications-heading">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
+                            <div>
+                                <h2 id="recent-applications-heading" className="text-base font-bold text-slate-900">Recent applications</h2>
+                                <p className="mt-1 text-sm text-slate-500">Your latest applications and their current status</p>
                             </div>
+                            <Link to="/applications" className="text-sm font-semibold text-blue-700 hover:text-blue-900">
+                                View all applications <span aria-hidden="true">→</span>
+                            </Link>
+                        </div>
+
+                        {loadingApplications ? (
+                            <p className="px-5 py-10 text-center text-sm text-slate-500 sm:px-6">Loading applications...</p>
+                        ) : recentApplications.length === 0 ? (
+                            <div className="px-5 py-12 text-center sm:px-6">
+                                <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-500">
+                                    <Icon name="applications" />
+                                </span>
+                                <p className="mt-3 text-sm font-semibold text-slate-800">No applications yet</p>
+                                <p className="mt-1 text-sm text-slate-500">Your submitted applications will appear here.</p>
+                                <Link to="/jobs" className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-900">
+                                    Explore open jobs <span className="ml-1" aria-hidden="true">→</span>
+                                </Link>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="hidden overflow-x-auto md:block">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                                            <tr>
+                                                <th scope="col" className="px-6 py-3">Job</th>
+                                                <th scope="col" className="px-6 py-3">Company</th>
+                                                <th scope="col" className="px-6 py-3">Applied</th>
+                                                <th scope="col" className="px-6 py-3">Status</th>
+                                                <th scope="col" className="px-6 py-3"><span className="sr-only">Job details</span></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-100">
+                                            {recentApplications.map((application) => (
+                                                <tr key={`${application.job_id}-${application.applied_at}`} className="hover:bg-slate-50/70">
+                                                    <td className="px-6 py-4 text-sm font-semibold text-slate-800">{application.job_title}</td>
+                                                    <td className="px-6 py-4 text-sm text-slate-600">{application.company_name}</td>
+                                                    <td className="px-6 py-4 text-sm text-slate-500">
+                                                        {application.applied_at && !Number.isNaN(new Date(application.applied_at).getTime())
+                                                            ? new Date(application.applied_at).toLocaleDateString()
+                                                            : "—"}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
+                                                            {application.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <Link to={`/jobs/${application.job_id}`} className="text-sm font-semibold text-blue-700 hover:text-blue-900">
+                                                            View job <span aria-hidden="true">→</span>
+                                                        </Link>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <ul className="divide-y divide-slate-100 md:hidden">
+                                    {recentApplications.map((application) => (
+                                        <li key={`${application.job_id}-${application.applied_at}`} className="space-y-2 px-5 py-4">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-slate-800">{application.job_title}</p>
+                                                    <p className="mt-1 truncate text-sm text-slate-600">{application.company_name}</p>
+                                                </div>
+                                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
+                                                    {application.status}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between gap-3">
+                                                <p className="text-xs text-slate-500">
+                                                    Applied {application.applied_at && !Number.isNaN(new Date(application.applied_at).getTime())
+                                                        ? new Date(application.applied_at).toLocaleDateString()
+                                                        : "—"}
+                                                </p>
+                                                <Link to={`/jobs/${application.job_id}`} className="text-sm font-semibold text-blue-700 hover:text-blue-900">
+                                                    View job <span aria-hidden="true">→</span>
+                                                </Link>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
                         )}
                     </section>
 
-                    <section className="mt-8" aria-labelledby="quick-actions">
-                        <h2 id="quick-actions" className="mb-4 text-lg font-bold text-slate-900">Continue your search</h2>
+                    <section aria-labelledby="quick-actions-heading">
+                        <div className="mb-4">
+                            <h2 id="quick-actions-heading" className="text-base font-bold text-slate-900">Quick actions</h2>
+                            <p className="mt-1 text-sm text-slate-500">Keep your job search moving forward.</p>
+                        </div>
                         <div className="grid gap-4 md:grid-cols-3">
-                            <Link to="/jobs" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md">
-                                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                                    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M6 7V5h12v2m-14 0v12h16V7M9 12h6" /></svg>
-                                </div>
-                                <h3 className="font-bold text-slate-900">Browse Jobs</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-500">Explore available job opportunities.</p>
-                                <span className="mt-5 inline-block text-sm font-semibold text-blue-600 group-hover:text-blue-700">Find opportunities</span>
-                            </Link>
-                            <Link to="/applications" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md">
-                                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                                    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M7 3h10v18H7zM9 7h6m-6 4h6m-6 4h4" /></svg>
-                                </div>
-                                <h3 className="font-bold text-slate-900">My Applications</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-500">View and manage your job applications.</p>
-                                <span className="mt-5 inline-block text-sm font-semibold text-blue-600 group-hover:text-blue-700">Review activity</span>
-                            </Link>
-                            <Link to="/candidate/profile" className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md">
-                                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                                    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
-                                </div>
-                                <h3 className="font-bold text-slate-900">My Profile</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-500">Review and update your candidate profile.</p>
-                                <span className="mt-5 inline-block text-sm font-semibold text-blue-600 group-hover:text-blue-700">Edit profile</span>
-                            </Link>
+                            {[
+                                {
+                                    title: "Browse jobs",
+                                    description: "Explore new opportunities that match your goals.",
+                                    action: "Find your next role",
+                                    to: "/jobs",
+                                    icon: "briefcase",
+                                    tone: "bg-blue-50 text-blue-700",
+                                },
+                                {
+                                    title: "My applications",
+                                    description: "Review your application activity and progress.",
+                                    action: "Track applications",
+                                    to: "/applications",
+                                    icon: "applications",
+                                    tone: "bg-indigo-50 text-indigo-700",
+                                },
+                                {
+                                    title: "Edit profile",
+                                    description: "Keep your candidate profile up to date.",
+                                    action: "Update your profile",
+                                    to: "/candidate/profile",
+                                    icon: "user",
+                                    tone: "bg-sky-50 text-sky-700",
+                                },
+                            ].map((action) => (
+                                <Link
+                                    key={action.title}
+                                    to={action.to}
+                                    className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+                                >
+                                    <span className={`mb-4 grid h-10 w-10 place-items-center rounded-lg ${action.tone}`}>
+                                        <Icon name={action.icon} />
+                                    </span>
+                                    <h3 className="text-sm font-bold text-slate-900">{action.title}</h3>
+                                    <p className="mt-1.5 text-sm leading-5 text-slate-500">{action.description}</p>
+                                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-700 group-hover:text-blue-900">
+                                        {action.action} <span aria-hidden="true">→</span>
+                                    </span>
+                                </Link>
+                            ))}
                         </div>
                     </section>
                 </div>
