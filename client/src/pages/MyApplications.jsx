@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 const navigationItems = [
@@ -17,6 +17,8 @@ const iconPaths = {
     accepted: "M20 6 9 17l-5-5",
     pending: "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
     rejected: "m18 6-12 12M6 6l12 12",
+    menu: "M4 6h16M4 12h16M4 18h16",
+    close: "M18 6 6 18M6 6l12 12",
 };
 
 const statusStyles = {
@@ -57,10 +59,18 @@ function getApplicationDate(appliedAt) {
 }
 
 function MyApplications() {
+    const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [applications, setApplications] = useState([]);
     const [filterStatus, setFilterStatus] = useState("ALL");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+    };
 
     useEffect(() => {
         const fetchApplications = async () => {
@@ -137,27 +147,61 @@ function MyApplications() {
 
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
-                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
-                        <Icon name="briefcase" />
-                    </span>
-                    <div>
-                        <p className="text-sm font-bold tracking-wide text-white">
-                            Job Portal
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-400">
-                            Candidate workspace
-                        </p>
-                    </div>
+            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:flex lg:min-h-screen lg:flex-col lg:border-b-0 lg:border-r lg:border-slate-800">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-7">
+                    <Link
+                        to="/candidate"
+                        aria-label="Job Portal candidate dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">
+                                Job Portal
+                            </span>
+                            <span className="mt-0.5 block break-words text-xs text-slate-400">
+                                Candidate workspace
+                            </span>
+                        </span>
+                    </Link>
+                    <Link
+                        to="/candidate/profile"
+                        aria-label="View profile"
+                        title="View profile"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-950 lg:hidden"
+                    >
+                        <Icon name="user" className="h-5 w-5" />
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                        aria-label={
+                            isMobileMenuOpen
+                                ? "Close navigation menu"
+                                : "Open navigation menu"
+                        }
+                        aria-expanded={isMobileMenuOpen}
+                        aria-controls="applications-navigation"
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400 lg:hidden"
+                    >
+                        <Icon
+                            name={isMobileMenuOpen ? "close" : "menu"}
+                            className="h-5 w-5"
+                        />
+                    </button>
                 </div>
 
                 <p className="hidden px-6 pb-3 pt-7 text-[11px] font-semibold uppercase text-slate-500 lg:block">
                     Workspace
                 </p>
                 <nav
+                    id="applications-navigation"
                     aria-label="Candidate navigation"
-                    className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3 lg:flex lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0`}
                 >
                     {navigationItems.map((item) => {
                         const isCurrent = item.label === "My Applications";
@@ -166,7 +210,8 @@ function MyApplications() {
                                 key={item.label}
                                 to={item.to}
                                 aria-current={isCurrent ? "page" : undefined}
-                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors sm:gap-3 sm:px-3 lg:w-full ${
                                     isCurrent
                                         ? "bg-blue-500/15 text-blue-300"
                                         : "text-slate-400 hover:bg-slate-900 hover:text-white"
@@ -176,29 +221,61 @@ function MyApplications() {
                                     name={item.icon}
                                     className="h-[18px] w-[18px]"
                                 />
-                                <span>{item.label}</span>
+                                <span className="min-w-0 break-words">
+                                    {item.label}
+                                </span>
                             </Link>
                         );
                     })}
                 </nav>
+                <div
+                    className={`${isMobileMenuOpen ? "block" : "hidden"} border-t border-slate-800 px-3 pb-3 pt-3 lg:mt-auto lg:block`}
+                >
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            handleLogout();
+                        }}
+                        className="flex min-w-0 w-full items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white sm:gap-3 sm:px-3"
+                    >
+                        <span
+                            className="grid h-[18px] w-[18px] place-items-center text-base leading-none"
+                            aria-hidden="true"
+                        >
+                            ↪
+                        </span>
+                        <span>Logout</span>
+                    </button>
+                </div>
             </aside>
 
             <div className="min-w-0">
                 <header className="border-b border-slate-200 bg-white">
-                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
-                        <p className="text-sm font-medium text-slate-500">
-                            Candidate workspace
-                        </p>
-                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-                            My Applications
-                        </h1>
-                        <p className="mt-2 text-sm text-slate-500">
-                            Track your progress and stay up to date on every opportunity.
-                        </p>
+                    <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-500">
+                                Candidate workspace
+                            </p>
+                            <h1 className="mt-1 break-words text-xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                                My Applications
+                            </h1>
+                            <p className="mt-2 text-sm text-slate-500">
+                                Track your progress and stay up to date on every opportunity.
+                            </p>
+                        </div>
+                        <Link
+                            to="/candidate/profile"
+                            aria-label="View profile"
+                            title="View profile"
+                            className="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-700 transition hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 lg:grid"
+                        >
+                            <Icon name="user" className="h-5 w-5" />
+                        </Link>
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9 lg:px-10">
                     {loading ? (
                         <div
                             className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 shadow-sm"
