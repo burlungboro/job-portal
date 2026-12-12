@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 const emptyProfile = {
@@ -39,6 +39,8 @@ const Icon = ({ name, className = "h-5 w-5" }) => (
 );
 
 const CandidateProfile = () => {
+    const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [profile, setProfile] = useState(emptyProfile);
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -196,6 +198,13 @@ const CandidateProfile = () => {
         }
     };
 
+    const handleLogout = () => {
+        setIsMobileMenuOpen(false);
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+    };
+
     const inputClassName =
         "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
     const completedProfileItems = [
@@ -211,13 +220,39 @@ const CandidateProfile = () => {
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
             <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
-                <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
-                        <Icon name="briefcase" />
-                    </span>
-                    <div>
-                        <p className="text-sm font-bold tracking-wide text-white">Job Portal</p>
-                        <p className="mt-0.5 text-xs text-slate-400">Candidate workspace</p>
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-7">
+                    <Link
+                        to="/candidate"
+                        aria-label="Job Portal candidate dashboard"
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block break-words text-xs text-slate-400">Candidate workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2 lg:hidden">
+                        <Link
+                            to="/candidate/profile"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            aria-label="Candidate profile"
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <Icon name="user" className="h-5 w-5" />
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="candidate-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -225,8 +260,9 @@ const CandidateProfile = () => {
                     Workspace
                 </p>
                 <nav
+                    id="candidate-navigation"
                     aria-label="Candidate navigation"
-                    className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3 lg:flex lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0`}
                 >
                     {navigationItems.map((item) => {
                         const isCurrent = item.label === "Profile";
@@ -235,34 +271,43 @@ const CandidateProfile = () => {
                                 key={item.label}
                                 to={item.to}
                                 aria-current={isCurrent ? "page" : undefined}
-                                className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors sm:gap-3 sm:px-3 lg:w-full ${
                                     isCurrent
                                         ? "bg-blue-500/15 text-blue-300"
                                         : "text-slate-400 hover:bg-slate-900 hover:text-white"
                                 }`}
                             >
                                 <Icon name={item.icon} className="h-[18px] w-[18px]" />
-                                <span>{item.label}</span>
+                                <span className="min-w-0 break-words">{item.label}</span>
                             </Link>
                         );
                     })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white sm:gap-3 sm:px-3 lg:mt-5 lg:w-full"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
                 </nav>
             </aside>
 
             <div className="min-w-0">
                 <header className="border-b border-slate-200 bg-white">
-                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+                    <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
                         <p className="text-sm font-medium text-slate-500">Candidate workspace</p>
                         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
                             Candidate Profile
                         </h1>
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 break-words text-sm text-slate-500">
                             Keep your professional details up to date and put your best foot forward with employers.
                         </p>
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto min-w-0 max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9 lg:px-10">
                     {isLoading ? (
                         <div
                             className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm font-medium text-slate-500 shadow-sm"
@@ -296,7 +341,7 @@ const CandidateProfile = () => {
                             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                                 <form
                                     onSubmit={handleSubmit}
-                                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+                                    className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7"
                                 >
                                     <div className="mb-7 border-b border-slate-100 pb-5">
                                         <p className="text-sm font-semibold text-blue-700">Your details</p>
@@ -377,20 +422,20 @@ const CandidateProfile = () => {
                                         </p>
                                     </div>
 
-                                    <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
-                                        <p className="text-xs text-slate-500">Your information helps employers understand your fit.</p>
+                                    <div className="mt-7 flex flex-col items-stretch justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:flex-wrap sm:items-center">
+                                        <p className="break-words text-xs text-slate-500">Your information helps employers understand your fit.</p>
                                         <button
                                             type="submit"
                                             disabled={isSubmitting}
-                                            className="inline-flex min-w-36 items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                            className="inline-flex w-full min-w-0 items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300 sm:w-auto sm:min-w-36"
                                         >
                                             {isSubmitting ? "Saving..." : "Save Profile"}
                                         </button>
                                     </div>
                                 </form>
 
-                                <div className="flex flex-col gap-5">
-                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <div className="flex min-w-0 flex-col gap-5">
+                                    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
                                                 <p className="text-sm font-semibold text-slate-500">Profile completion</p>
@@ -423,7 +468,7 @@ const CandidateProfile = () => {
                                         </p>
                                     </section>
 
-                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                                         <div className="mb-5">
                                             <p className="text-sm font-semibold text-blue-700">Make it personal</p>
                                             <h2 className="mt-1 text-lg font-bold text-slate-900">Profile picture</h2>
@@ -451,7 +496,7 @@ const CandidateProfile = () => {
                                                 onChange={(event) => {
                                                     setSelectedProfilePictureFile(event.target.files?.[0] || null);
                                                 }}
-                                                className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                                                className="block w-full max-w-full text-xs text-slate-500 file:mr-2 file:max-w-[180px] file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 sm:file:mr-3"
                                             />
                                             <button
                                                 type="button"
@@ -464,7 +509,7 @@ const CandidateProfile = () => {
                                         </div>
                                     </section>
 
-                                    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                                         <div className="mb-5">
                                             <p className="text-sm font-semibold text-blue-700">Showcase your experience</p>
                                             <h2 className="mt-1 text-lg font-bold text-slate-900">Resume</h2>
@@ -480,7 +525,7 @@ const CandidateProfile = () => {
                                             onChange={(event) => {
                                                 setSelectedResumeFile(event.target.files?.[0] || null);
                                             }}
-                                            className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                                            className="block w-full max-w-full text-xs text-slate-500 file:mr-2 file:max-w-[180px] file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 sm:file:mr-3"
                                         />
                                         <button
                                             type="button"
