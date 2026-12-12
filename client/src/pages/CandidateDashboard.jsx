@@ -44,6 +44,7 @@ const Icon = ({ name, className = "h-5 w-5" }) => (
 const CandidateDashboard = () => {
     const navigate = useNavigate();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [profilePicture, setProfilePicture] = useState("");
     const [loadingApplications, setLoadingApplications] = useState(true);
     const [applications, setApplications] = useState([]);
     const [applicationStats, setApplicationStats] = useState({
@@ -53,6 +54,19 @@ const CandidateDashboard = () => {
         accepted: 0,
         rejected: 0,
     });
+
+    useEffect(() => {
+        const fetchProfilePicture = async () => {
+            try {
+                const response = await api.get("/candidates/profile");
+                setProfilePicture(response.data?.profile_picture || "");
+            } catch {
+                setProfilePicture("");
+            }
+        };
+
+        fetchProfilePicture();
+    }, []);
 
     useEffect(() => {
         const fetchApplications = async () => {
@@ -229,7 +243,16 @@ const CandidateDashboard = () => {
                                 className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
                                 aria-label={`${userName || "Candidate"} profile`}
                             >
-                                {(userName || "C").slice(0, 1).toUpperCase()}
+                                {profilePicture ? (
+                                    <img
+                                        src={`http://localhost:5000${profilePicture}`}
+                                        alt=""
+                                        className="h-10 w-10 rounded-full object-cover"
+                                        onError={() => setProfilePicture("")}
+                                    />
+                                ) : (
+                                    (userName || "C").slice(0, 1).toUpperCase()
+                                )}
                             </Link>
                         </div>
                     </div>
