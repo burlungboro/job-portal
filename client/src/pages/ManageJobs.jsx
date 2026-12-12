@@ -42,6 +42,7 @@ const statusStyles = {
 
 function ManageJobs() {
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [jobs, setJobs] = useState([]);
     const [companies, setCompanies] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -122,9 +123,97 @@ function ManageJobs() {
         });
     };
 
+    let userName = "";
+
+    try {
+        const storedUser = localStorage.getItem("user");
+        const user = storedUser ? JSON.parse(storedUser) : null;
+
+        if (typeof user?.name === "string" && user.name.trim()) {
+            userName = user.name.trim();
+        }
+    } catch {
+        userName = "";
+    }
+
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+            <header className="border-b border-slate-800 bg-slate-950 text-slate-100 lg:hidden">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                    <Link
+                        to="/recruiter"
+                        aria-label="Job Portal recruiter dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block text-xs text-slate-400">Recruiter workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                            to="/recruiter/profile"
+                            aria-label={`${userName || "Recruiter"} profile`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            {(userName || "R").slice(0, 1).toUpperCase()}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="recruiter-mobile-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
+                    </div>
+                </div>
+                <nav
+                    id="recruiter-mobile-navigation"
+                    aria-label="Recruiter mobile navigation"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3`}
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Manage Jobs";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            handleLogout();
+                        }}
+                        className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </header>
+
+            <aside className="hidden border-b border-slate-200 bg-slate-950 text-slate-100 lg:block lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
                         <Icon name="briefcase" className="h-5 w-5" />
@@ -188,7 +277,7 @@ function ManageJobs() {
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-8 sm:py-9 lg:px-10">
                     <section className="mb-7 flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium text-blue-700">Recruitment</p>
@@ -211,7 +300,7 @@ function ManageJobs() {
                     )}
 
                     {!loading && !error && jobs.length > 0 && (
-                        <section aria-label="Filter jobs" className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+                        <section aria-label="Filter jobs" className="mb-5 flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
                             <label className="relative min-w-0 flex-1">
                                 <span className="sr-only">Search jobs</span>
                                 <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -223,12 +312,12 @@ function ManageJobs() {
                                     className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
                                 />
                             </label>
-                            <label className="flex items-center gap-2 text-sm font-medium text-slate-600">
+                            <label className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-600">
                                 <span>Status</span>
                                 <select
                                     value={statusFilter}
                                     onChange={(event) => setStatusFilter(event.target.value)}
-                                    className="min-w-32 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 sm:min-w-32 sm:flex-none"
                                 >
                                     <option value="ALL">All statuses</option>
                                     <option value="OPEN">Open</option>
@@ -267,7 +356,7 @@ function ManageJobs() {
                             <p className="mt-1 text-sm text-slate-500">Try another search or choose a different status.</p>
                         </section>
                     ) : (
-                        <section aria-label="Job listings" className="grid gap-4 xl:grid-cols-2">
+                        <section aria-label="Job listings" className="grid min-w-0 gap-4 xl:grid-cols-2">
                             {visibleJobs.map((job) => {
                                 const companyName =
                                     companies.find((company) => company.id === job.company_id)?.name ||
@@ -278,40 +367,40 @@ function ManageJobs() {
                                 const status = job.status || "Not specified";
 
                                 return (
-                                    <article key={job.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
+                                    <article key={job.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-6">
                                         <div className="flex flex-wrap items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <h3 className="break-words text-lg font-bold text-slate-900">{job.title || "Untitled role"}</h3>
-                                                <p className="mt-1 text-sm font-medium text-slate-600">{companyName}</p>
+                                                <p className="mt-1 break-words text-sm font-medium text-slate-600">{companyName}</p>
                                             </div>
                                             <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[job.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
                                                 {status}
                                             </span>
                                         </div>
 
-                                        <dl className="mt-5 grid grid-cols-1 gap-x-5 gap-y-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                                        <dl className="mt-5 grid min-w-0 grid-cols-1 gap-x-5 gap-y-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
                                             <div>
                                                 <dt className="text-xs font-medium text-slate-500">Location</dt>
-                                                <dd className="mt-1 text-sm font-medium text-slate-800">{job.location || "Not specified"}</dd>
+                                                <dd className="mt-1 break-words text-sm font-medium text-slate-800">{job.location || "Not specified"}</dd>
                                             </div>
                                             <div>
                                                 <dt className="text-xs font-medium text-slate-500">Employment type</dt>
-                                                <dd className="mt-1 text-sm font-medium text-slate-800">{job.employment_type || "Not specified"}</dd>
+                                                <dd className="mt-1 break-words text-sm font-medium text-slate-800">{job.employment_type || "Not specified"}</dd>
                                             </div>
                                             <div>
                                                 <dt className="text-xs font-medium text-slate-500">Salary range</dt>
-                                                <dd className="mt-1 text-sm font-medium text-slate-800">{salary}</dd>
+                                                <dd className="mt-1 break-words text-sm font-medium text-slate-800">{salary}</dd>
                                             </div>
                                             <div>
                                                 <dt className="text-xs font-medium text-slate-500">Posted</dt>
-                                                <dd className="mt-1 text-sm font-medium text-slate-800">{formatPostedDate(job.created_at)}</dd>
+                                                <dd className="mt-1 break-words text-sm font-medium text-slate-800">{formatPostedDate(job.created_at)}</dd>
                                             </div>
                                         </dl>
 
-                                        <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                                        <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:flex sm:items-center sm:justify-end">
                                             <Link
                                                 to={`/recruiter/jobs/${job.id}/edit`}
-                                                className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                                                className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
                                             >
                                                 Edit
                                             </Link>
@@ -319,7 +408,7 @@ function ManageJobs() {
                                                 type="button"
                                                 onClick={() => handleDelete(job.id)}
                                                 aria-label={`Delete ${job.title || "job"}`}
-                                                className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2"
+                                                className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2"
                                             >
                                                 <Icon name="trash" className="h-4 w-4" />
                                                 Delete

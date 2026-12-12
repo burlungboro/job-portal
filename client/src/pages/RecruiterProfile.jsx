@@ -47,6 +47,7 @@ const emptyCompany = {
 
 const RecruiterProfile = () => {
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [profile, setProfile] = useState(emptyProfile);
     const [companies, setCompanies] = useState([]);
     const [companiesLoading, setCompaniesLoading] = useState(true);
@@ -193,6 +194,7 @@ const RecruiterProfile = () => {
     };
 
     const handleLogout = () => {
+        setIsMobileMenuOpen(false);
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/login");
@@ -203,7 +205,79 @@ const RecruiterProfile = () => {
 
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+            <header className="border-b border-slate-800 bg-slate-950 text-slate-100 lg:hidden">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                    <Link
+                        to="/recruiter"
+                        aria-label="Job Portal recruiter dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block text-xs text-slate-400">Recruiter workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                            to="/recruiter/profile"
+                            aria-label="Recruiter profile"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <Icon name="users" className="h-5 w-5" />
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="recruiter-mobile-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
+                    </div>
+                </div>
+                <nav
+                    id="recruiter-mobile-navigation"
+                    aria-label="Recruiter mobile navigation"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3`}
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Company Profile";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </header>
+
+            <aside className="hidden border-b border-slate-200 bg-slate-950 text-slate-100 lg:block lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
                         <Icon name="briefcase" />
@@ -249,7 +323,7 @@ const RecruiterProfile = () => {
 
             <div className="min-w-0">
                 <header className="border-b border-slate-200 bg-white">
-                    <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 lg:px-10">
+                    <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-5 sm:px-8 lg:px-10">
                         <p className="text-sm font-medium text-slate-500">Recruiter workspace</p>
                         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
                             Company Profile
@@ -257,7 +331,7 @@ const RecruiterProfile = () => {
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-8 sm:py-9 lg:px-10">
                     <section className="mb-7">
                         <p className="text-sm font-medium text-blue-700">Your account</p>
                         <h2 className="mt-1 text-xl font-bold text-slate-900">Recruiter profile</h2>
@@ -278,7 +352,7 @@ const RecruiterProfile = () => {
                         </section>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-5">
-                            <section aria-labelledby="company-details-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <section aria-labelledby="company-details-heading" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                                 <div className="mb-5 border-b border-slate-100 pb-4">
                                     <h3 id="company-details-heading" className="text-base font-bold text-slate-900">Company details</h3>
                                     <p className="mt-1 text-sm text-slate-500">Choose the company associated with your recruiter account.</p>
@@ -287,7 +361,7 @@ const RecruiterProfile = () => {
                                 <div className="grid gap-5 md:grid-cols-2">
                                     <div>
                                         <span className="mb-1.5 block text-sm font-semibold text-slate-700">Company Name</span>
-                                        <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+                                        <p className="break-words rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
                                             {profile.company_name || "No company assigned"}
                                         </p>
                                     </div>
@@ -323,13 +397,13 @@ const RecruiterProfile = () => {
                                         setCreateCompanyMessage("");
                                         setCreateCompanyMessageType("");
                                     }}
-                                    className="mt-4 text-sm font-semibold text-blue-700 hover:text-blue-900"
+                                    className="mt-4 block w-full text-left text-sm font-semibold text-blue-700 hover:text-blue-900 sm:w-auto"
                                 >
                                     {showCreateCompany ? "Cancel" : "Create New Company"}
                                 </button>
 
                                 {showCreateCompany && (
-                                    <section aria-labelledby="new-company-heading" className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                                    <section aria-labelledby="new-company-heading" className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
                                         <div className="mb-4">
                                             <h4 id="new-company-heading" className="text-sm font-bold text-slate-900">New company</h4>
                                             <p className="mt-1 text-sm text-slate-500">Add the company information to your workspace.</p>
@@ -373,7 +447,7 @@ const RecruiterProfile = () => {
                                                     name="description"
                                                     value={newCompany.description}
                                                     onChange={handleCompanyChange}
-                                                    className={inputClassName}
+                                                    className={`${inputClassName} resize-y`}
                                                     rows="3"
                                                 />
                                             </div>
@@ -397,7 +471,7 @@ const RecruiterProfile = () => {
                                             type="button"
                                             onClick={handleCreateCompany}
                                             disabled={isCreatingCompany}
-                                            className="mt-4 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                            className="mt-4 w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300 sm:w-auto"
                                         >
                                             {isCreatingCompany ? "Creating..." : "Create Company"}
                                         </button>
@@ -415,7 +489,7 @@ const RecruiterProfile = () => {
                                 )}
                             </section>
 
-                            <section aria-labelledby="contact-details-heading" className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <section aria-labelledby="contact-details-heading" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                                 <div className="mb-5 border-b border-slate-100 pb-4">
                                     <h3 id="contact-details-heading" className="text-base font-bold text-slate-900">Contact details</h3>
                                     <p className="mt-1 text-sm text-slate-500">Keep your recruiter contact information up to date.</p>
@@ -465,7 +539,7 @@ const RecruiterProfile = () => {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="inline-flex justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300"
+                                    className="inline-flex w-full justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300 sm:w-auto"
                                 >
                                     {isSubmitting ? "Saving..." : "Save Profile"}
                                 </button>

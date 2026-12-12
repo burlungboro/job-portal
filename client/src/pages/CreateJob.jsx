@@ -34,6 +34,7 @@ const Icon = ({ name, className = "h-5 w-5" }) => (
 
 const CreateJob = () => {
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [location, setLocation] = useState("");
@@ -51,6 +52,7 @@ const CreateJob = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleLogout = () => {
+        setIsMobileMenuOpen(false);
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/login");
@@ -114,11 +116,96 @@ const CreateJob = () => {
     };
 
     const inputClassName =
-        "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+        "w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+
+    let userName = "";
+
+    try {
+        const storedUser = localStorage.getItem("user");
+        const user = storedUser ? JSON.parse(storedUser) : null;
+
+        if (typeof user?.name === "string" && user.name.trim()) {
+            userName = user.name.trim();
+        }
+    } catch {
+        userName = "";
+    }
 
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+            <header className="border-b border-slate-800 bg-slate-950 text-slate-100 lg:hidden">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                    <Link
+                        to="/recruiter"
+                        aria-label="Job Portal recruiter dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block text-xs text-slate-400">Recruiter workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                            to="/recruiter/profile"
+                            aria-label={`${userName || "Recruiter"} profile`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            {(userName || "R").slice(0, 1).toUpperCase()}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="recruiter-mobile-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
+                    </div>
+                </div>
+                <nav
+                    id="recruiter-mobile-navigation"
+                    aria-label="Recruiter mobile navigation"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3`}
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Manage Jobs";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </header>
+
+            <aside className="hidden border-b border-slate-200 bg-slate-950 text-slate-100 lg:block lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
                         <Icon name="briefcase" className="h-5 w-5" />
@@ -172,7 +259,7 @@ const CreateJob = () => {
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1080px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto min-w-0 max-w-[1080px] px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
                     <section className="mb-7">
                         <p className="text-sm font-medium text-blue-700">New listing</p>
                         <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
@@ -180,19 +267,19 @@ const CreateJob = () => {
                         </p>
                     </section>
 
-                    <form onSubmit={handleSubmit} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                        <section aria-labelledby="role-details-heading" className="border-b border-slate-200 px-5 py-6 sm:px-7">
+                    <form onSubmit={handleSubmit} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <section aria-labelledby="role-details-heading" className="min-w-0 border-b border-slate-200 px-4 py-6 sm:px-7">
                             <div className="mb-5">
                                 <h2 id="role-details-heading" className="text-base font-bold text-slate-900">Role details</h2>
                                 <p className="mt-1 text-sm text-slate-500">Start with the role and the company hiring for it.</p>
                             </div>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div>
+                            <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                                <div className="min-w-0">
                                     <label htmlFor="title" className="mb-1.5 block text-sm font-semibold text-slate-700">Job Title <span className="text-rose-600">*</span></label>
                                     <input id="title" type="text" value={title} onChange={(event) => setTitle(event.target.value)} className={inputClassName} placeholder="e.g. Senior Product Designer" required />
                                     <p className="mt-1.5 text-xs text-slate-500">Use a clear, recognizable role title.</p>
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label htmlFor="companyId" className="mb-1.5 block text-sm font-semibold text-slate-700">Company <span className="text-rose-600">*</span></label>
                                     <select id="companyId" value={companyId} onChange={(event) => setCompanyId(event.target.value)} className={`${inputClassName} appearance-none`} required>
                                         <option value="">{companiesLoading ? "Loading companies..." : "Select a company"}</option>
@@ -202,24 +289,24 @@ const CreateJob = () => {
                                     </select>
                                     {companiesError && <p role="alert" className="mt-1.5 text-sm text-rose-700">{companiesError}</p>}
                                 </div>
-                                <div className="sm:col-span-2">
+                                <div className="min-w-0 sm:col-span-2">
                                     <label htmlFor="description" className="mb-1.5 block text-sm font-semibold text-slate-700">Job Description <span className="text-rose-600">*</span></label>
                                     <textarea id="description" value={description} onChange={(event) => setDescription(event.target.value)} className={`${inputClassName} min-h-36 resize-y leading-6`} rows="6" placeholder="Describe the role, responsibilities, and what success looks like..." required />
                                 </div>
                             </div>
                         </section>
 
-                        <section aria-labelledby="workplace-heading" className="border-b border-slate-200 px-5 py-6 sm:px-7">
+                        <section aria-labelledby="workplace-heading" className="min-w-0 border-b border-slate-200 px-4 py-6 sm:px-7">
                             <div className="mb-5">
                                 <h2 id="workplace-heading" className="text-base font-bold text-slate-900">Workplace and compensation</h2>
                                 <p className="mt-1 text-sm text-slate-500">Set expectations for where and how the work is done.</p>
                             </div>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div>
+                            <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                                <div className="min-w-0">
                                     <label htmlFor="location" className="mb-1.5 block text-sm font-semibold text-slate-700">Location</label>
                                     <input id="location" type="text" value={location} onChange={(event) => setLocation(event.target.value)} className={inputClassName} placeholder="e.g. Toronto, ON or Remote" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label htmlFor="employmentType" className="mb-1.5 block text-sm font-semibold text-slate-700">Employment Type</label>
                                     <select id="employmentType" value={employmentType} onChange={(event) => setEmploymentType(event.target.value)} className={inputClassName}>
                                         <option value="FULL_TIME">Full time</option>
@@ -228,11 +315,11 @@ const CreateJob = () => {
                                         <option value="CONTRACT">Contract</option>
                                     </select>
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label htmlFor="salaryMin" className="mb-1.5 block text-sm font-semibold text-slate-700">Minimum Salary</label>
                                     <input id="salaryMin" type="number" value={salaryMin} onChange={(event) => setSalaryMin(event.target.value)} className={inputClassName} min="0" placeholder="e.g. 70000" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label htmlFor="salaryMax" className="mb-1.5 block text-sm font-semibold text-slate-700">Maximum Salary</label>
                                     <input id="salaryMax" type="number" value={salaryMax} onChange={(event) => setSalaryMax(event.target.value)} className={inputClassName} min="0" placeholder="e.g. 95000" />
                                 </div>
@@ -240,21 +327,21 @@ const CreateJob = () => {
                             </div>
                         </section>
 
-                        <section aria-labelledby="requirements-heading" className="px-5 py-6 sm:px-7">
+                        <section aria-labelledby="requirements-heading" className="min-w-0 px-4 py-6 sm:px-7">
                             <div className="mb-5">
                                 <h2 id="requirements-heading" className="text-base font-bold text-slate-900">Requirements and timing</h2>
                                 <p className="mt-1 text-sm text-slate-500">Help candidates quickly assess their fit and application window.</p>
                             </div>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div>
+                            <div className="grid min-w-0 gap-5 sm:grid-cols-2">
+                                <div className="min-w-0">
                                     <label htmlFor="experienceRequired" className="mb-1.5 block text-sm font-semibold text-slate-700">Experience Required</label>
                                     <input id="experienceRequired" type="text" value={experienceRequired} onChange={(event) => setExperienceRequired(event.target.value)} className={inputClassName} placeholder="e.g. 3+ years" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <label htmlFor="applicationDeadline" className="mb-1.5 block text-sm font-semibold text-slate-700">Application Deadline</label>
                                     <input id="applicationDeadline" type="date" value={applicationDeadline} onChange={(event) => setApplicationDeadline(event.target.value)} className={inputClassName} />
                                 </div>
-                                <div className="sm:col-span-2">
+                                <div className="min-w-0 sm:col-span-2">
                                     <label htmlFor="skillsRequired" className="mb-1.5 block text-sm font-semibold text-slate-700">Required Skills</label>
                                     <input id="skillsRequired" type="text" value={skillsRequired} onChange={(event) => setSkillsRequired(event.target.value)} className={inputClassName} placeholder="e.g. React, Node.js, SQL" />
                                     <p className="mt-1.5 text-xs text-slate-500">Separate skills with commas.</p>
@@ -263,16 +350,16 @@ const CreateJob = () => {
                         </section>
 
                         {message && (
-                            <p role="status" className="mx-5 mb-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 sm:mx-7">
+                            <p role="status" className="mx-4 mb-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 sm:mx-7">
                                 {message}
                             </p>
                         )}
 
-                        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-                            <Link to="/recruiter/jobs" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
+                        <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:justify-end sm:px-7">
+                            <Link to="/recruiter/jobs" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 sm:w-auto">
                                 Cancel
                             </Link>
-                            <button type="submit" disabled={isSubmitting} className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300">
+                            <button type="submit" disabled={isSubmitting} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-blue-300 sm:w-auto">
                                 {isSubmitting ? "Publishing..." : "Publish Job"}
                             </button>
                         </div>

@@ -33,6 +33,7 @@ const Icon = ({ name, className = "h-5 w-5" }) => (
 
 function RecruiterApplications() {
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -40,6 +41,7 @@ function RecruiterApplications() {
     const [filterStatus, setFilterStatus] = useState("ALL");
 
     const handleLogout = () => {
+        setIsMobileMenuOpen(false);
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/login");
@@ -125,9 +127,93 @@ function RecruiterApplications() {
         },
     ];
 
+    let userName = "";
+    try {
+        const storedUser = localStorage.getItem("user");
+        const user = storedUser ? JSON.parse(storedUser) : null;
+
+        if (typeof user?.name === "string" && user.name.trim()) {
+            userName = user.name.trim();
+        }
+    } catch {
+        userName = "";
+    }
+
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+            <header className="border-b border-slate-800 bg-slate-950 text-slate-100 lg:hidden">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                    <Link
+                        to="/recruiter"
+                        aria-label="Job Portal recruiter dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block text-xs text-slate-400">Recruiter workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                            to="/recruiter/profile"
+                            aria-label={`${userName || "Recruiter"} profile`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            {(userName || "R").slice(0, 1).toUpperCase()}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="recruiter-mobile-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
+                    </div>
+                </div>
+                <nav
+                    id="recruiter-mobile-navigation"
+                    aria-label="Recruiter mobile navigation"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3`}
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Applications";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </header>
+
+            <aside className="hidden border-b border-slate-200 bg-slate-950 text-slate-100 lg:block lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
                         <Icon name="briefcase" />
@@ -182,19 +268,19 @@ function RecruiterApplications() {
                 </header>
 
                 <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-                    <section className="mb-7 flex flex-wrap items-end justify-between gap-4">
-                        <div>
+                    <section className="mb-7 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-end">
+                        <div className="min-w-0">
                             <p className="text-sm font-medium text-blue-700">Candidate pipeline</p>
                             <p className="mt-1 max-w-2xl text-sm text-slate-500">
                                 Review candidates across your open roles and keep each application moving.
                             </p>
                         </div>
-                        <label className="flex items-center gap-3 text-sm font-medium text-slate-600">
+                        <label className="flex w-full flex-col gap-2 text-sm font-medium text-slate-600 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
                             <span>Status</span>
                             <select
                                 value={filterStatus}
                                 onChange={(event) => setFilterStatus(event.target.value)}
-                                className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
+                                className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 sm:w-auto"
                             >
                                 <option value="ALL">All statuses</option>
                                 <option value="SUBMITTED">Submitted</option>
@@ -225,7 +311,7 @@ function RecruiterApplications() {
                         <>
                             <section aria-label="Application statistics" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                                 {applicationSummary.map(({ label, count }) => (
-                                    <article key={label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                                    <article key={label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
                                         <p className="text-sm font-medium text-slate-500">
                                             {label === "Total Applications" ? "Total" : label}
                                         </p>
@@ -249,7 +335,7 @@ function RecruiterApplications() {
                                     {filteredApplications.map((application) => (
                                         <article
                                             key={application.application_id}
-                                            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6"
+                                            className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-6"
                                         >
                                             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                                                 <div className="min-w-0 flex-1">
@@ -270,8 +356,8 @@ function RecruiterApplications() {
                                                     <div className="mt-5 grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 xl:grid-cols-3">
                                                         <div>
                                                             <p className="text-xs font-semibold uppercase text-slate-400">Position</p>
-                                                            <p className="mt-1 text-sm font-semibold text-slate-800">{application.job_title}</p>
-                                                            <p className="mt-0.5 text-sm text-slate-500">{application.company_name}</p>
+                                                            <p className="mt-1 break-words text-sm font-semibold text-slate-800">{application.job_title}</p>
+                                                            <p className="mt-0.5 break-words text-sm text-slate-500">{application.company_name}</p>
                                                         </div>
                                                         <div>
                                                             <p className="text-xs font-semibold uppercase text-slate-400">Applied</p>
@@ -286,7 +372,7 @@ function RecruiterApplications() {
                                                                     href={`http://localhost:5000${application.resume_url}`}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
-                                                                    className="mt-1 inline-flex font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+                                                                    className="mt-1 inline-flex min-h-11 items-center font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
                                                                 >
                                                                     View resume
                                                                 </a>
@@ -298,13 +384,13 @@ function RecruiterApplications() {
 
                                                     <div className="mt-4 border-t border-slate-100 pt-4">
                                                         <p className="text-xs font-semibold uppercase text-slate-400">Cover letter</p>
-                                                        <p className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-600">
+                                                        <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-600">
                                                             {application.cover_letter || "No cover letter provided."}
                                                         </p>
                                                     </div>
                                                 </div>
 
-                                                <label className="flex shrink-0 flex-col gap-1.5 text-xs font-semibold uppercase text-slate-500 lg:w-44">
+                                                <label className="flex w-full shrink-0 flex-col gap-1.5 text-xs font-semibold uppercase text-slate-500 lg:w-44">
                                                     Update status
                                                     <select
                                                         value={application.status}
@@ -314,7 +400,7 @@ function RecruiterApplications() {
                                                                 event.target.value
                                                             )
                                                         }
-                                                        className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium normal-case text-slate-800 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
+                                                        className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium normal-case text-slate-800 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
                                                     >
                                                         <option value="SUBMITTED">Submitted</option>
                                                         <option value="REVIEWING">Reviewing</option>

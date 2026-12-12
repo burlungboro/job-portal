@@ -36,6 +36,7 @@ const Icon = ({ name, className = "h-5 w-5" }) => (
 
 const RecruiterDashboard = () => {
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [statistics, setStatistics] = useState({
         totalJobs: 0,
         openJobs: 0,
@@ -134,7 +135,82 @@ const RecruiterDashboard = () => {
 
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-            <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
+            <header className="border-b border-slate-800 bg-slate-950 text-slate-100 lg:hidden">
+                <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                    <Link
+                        to="/recruiter"
+                        aria-label="Job Portal recruiter dashboard"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex min-w-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-500 text-white">
+                            <Icon name="briefcase" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold tracking-wide text-white">Job Portal</span>
+                            <span className="mt-0.5 block text-xs text-slate-400">Recruiter workspace</span>
+                        </span>
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                            to="/recruiter/profile"
+                            aria-label={`${userName || "Recruiter"} profile`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="grid h-10 w-10 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            {(userName || "R").slice(0, 1).toUpperCase()}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-controls="recruiter-mobile-navigation"
+                            className="grid h-10 w-10 place-items-center rounded-lg text-2xl leading-none text-slate-200 transition hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        >
+                            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+                        </button>
+                    </div>
+                </div>
+                <nav
+                    id="recruiter-mobile-navigation"
+                    aria-label="Recruiter mobile navigation"
+                    className={`${isMobileMenuOpen ? "grid" : "hidden"} grid-cols-1 gap-1 px-3 pb-3`}
+                >
+                    {navigationItems.map((item) => {
+                        const isCurrent = item.label === "Dashboard";
+                        return (
+                            <Link
+                                key={item.label}
+                                to={item.to}
+                                aria-current={isCurrent ? "page" : undefined}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                    isCurrent
+                                        ? "bg-blue-500/15 text-blue-300"
+                                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                                }`}
+                            >
+                                <Icon name={item.icon} className="h-[18px] w-[18px]" />
+                                <span>{item.label}</span>
+                            </Link>
+                        );
+                    })}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            handleLogout();
+                        }}
+                        className="flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-400 transition-colors hover:bg-slate-900 hover:text-white"
+                    >
+                        <span className="grid h-[18px] w-[18px] place-items-center text-base leading-none" aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </nav>
+            </header>
+
+            <aside className="hidden border-b border-slate-200 bg-slate-950 text-slate-100 lg:block lg:min-h-screen lg:border-b-0 lg:border-r lg:border-slate-800">
                 <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-7">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500 text-white">
                         <Icon name="briefcase" className="h-5 w-5" />
@@ -187,7 +263,7 @@ const RecruiterDashboard = () => {
                                 Welcome{userName ? `, ${userName}` : " back"}
                             </h1>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="hidden items-center gap-3 lg:flex">
                             <div className="hidden text-right sm:block">
                                 <p className="text-sm font-semibold text-slate-800">{userName || "Recruiter"}</p>
                                 <p className="text-xs text-slate-500">Recruiter account</p>
@@ -199,33 +275,33 @@ const RecruiterDashboard = () => {
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                <div className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-8 sm:py-9 lg:px-10">
                     <section className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                        <div>
+                        <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-blue-700">Overview</p>
-                            <h2 className="mt-1 text-xl font-bold text-slate-900">Hiring at a glance</h2>
-                            <p className="mt-1 text-sm text-slate-500">Track your open roles and candidate activity.</p>
+                            <h2 className="mt-1 break-words text-xl font-bold text-slate-900">Hiring at a glance</h2>
+                            <p className="mt-1 break-words text-sm text-slate-500">Track your open roles and candidate activity.</p>
                         </div>
                         <Link
                             to="/recruiter/jobs/create"
-                            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 sm:w-auto"
                         >
                             <span className="text-lg leading-none" aria-hidden="true">+</span>
                             Post a new job
                         </Link>
                     </section>
 
-                    <section aria-label="Recruitment statistics" className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <section aria-label="Recruitment statistics" className="mb-9 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {metrics.map((metric) => (
-                            <article key={metric.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <article key={metric.label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                                 <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <p className="text-sm font-medium text-slate-500">{metric.label}</p>
+                                    <div className="min-w-0">
+                                        <p className="break-words text-sm font-medium text-slate-500">{metric.label}</p>
                                         <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                                             {statisticsLoading ? "–" : metric.value}
                                         </p>
                                     </div>
-                                    <span className={`grid h-10 w-10 place-items-center rounded-lg ${metric.tone}`}>
+                                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${metric.tone}`}>
                                         <Icon name={metric.icon} className="h-5 w-5" />
                                     </span>
                                 </div>
@@ -234,10 +310,10 @@ const RecruiterDashboard = () => {
                     </section>
 
                     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
-                            <div>
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6">
+                            <div className="min-w-0">
                                 <h2 className="text-base font-bold text-slate-900">Recent applications</h2>
-                                <p className="mt-1 text-sm text-slate-500">The latest candidates across your jobs</p>
+                                <p className="mt-1 break-words text-sm text-slate-500">The latest candidates across your jobs</p>
                             </div>
                             <Link to="/recruiter/applications" className="text-sm font-semibold text-blue-700 hover:text-blue-900">
                                 View all applications <span aria-hidden="true">→</span>
@@ -288,13 +364,13 @@ const RecruiterDashboard = () => {
                                 </div>
                                 <ul className="divide-y divide-slate-100 md:hidden">
                                     {visibleApplications.map((application) => (
-                                        <li key={application.application_id} className="space-y-2 px-5 py-4">
-                                            <div className="flex items-start justify-between gap-3">
+                                        <li key={application.application_id} className="min-w-0 space-y-2 px-4 py-4 sm:px-5">
+                                            <div className="flex min-w-0 items-start justify-between gap-3">
                                                 <div className="min-w-0">
-                                                    <p className="truncate text-sm font-semibold text-slate-800">{application.candidate_name}</p>
-                                                    <p className="mt-1 truncate text-sm text-slate-600">{application.job_title}</p>
+                                                    <p className="break-words text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{application.candidate_name}</p>
+                                                    <p className="mt-1 break-words text-sm text-slate-600 [overflow-wrap:anywhere]">{application.job_title}</p>
                                                 </div>
-                                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
+                                                <span className={`max-w-[45%] shrink-0 break-words rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[application.status] || "bg-slate-100 text-slate-700 ring-slate-600/15"}`}>
                                                     {application.status}
                                                 </span>
                                             </div>

@@ -298,7 +298,7 @@ const CandidateProfile = () => {
                 <header className="border-b border-slate-200 bg-white">
                     <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-8 sm:py-5 lg:px-10">
                         <p className="text-sm font-medium text-slate-500">Candidate workspace</p>
-                        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
+                        <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-[28px]">
                             Candidate Profile
                         </h1>
                         <p className="mt-2 break-words text-sm text-slate-500">
